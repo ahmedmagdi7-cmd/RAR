@@ -46,7 +46,6 @@
       background: radial-gradient(circle at top center, #2E081B 0%, #12030B 52%, #080105 100%);
     }
 
-    /* حاوية التطبيق المتجاوبة للجوال */
     .app-shell {
       position: relative;
       width: 100%;
@@ -57,9 +56,9 @@
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
     }
 
-    /* طبقات الخلفية والزخرفة لا تبتلع الضغطات أبداً */
     .bg-silk-layer,
     .bg-glow-layer,
+    .splash-bg-layer,
     .app-shell::before,
     .app-shell::after {
       pointer-events: none !important;
@@ -108,7 +107,6 @@
       min-height: 100dvh;
     }
 
-    /* الشاشات المستقلة */
     .screen {
       display: none;
       width: 100%;
@@ -127,7 +125,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* شاشة البداية (Splash Screen) */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -139,6 +136,7 @@
       justify-content: center;
       padding: 24px;
       text-align: center;
+      overflow: hidden;
       transition: opacity 0.4s ease, visibility 0.4s ease;
     }
 
@@ -147,6 +145,28 @@
       visibility: hidden;
       pointer-events: none;
       z-index: -1;
+    }
+
+    .splash-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .splash-bg-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.36;
+      display: block;
+    }
+
+    .splash-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .splash-logo-wrap {
@@ -188,6 +208,7 @@
       transform: translateX(-50%);
       width: 240px;
       text-align: center;
+      z-index: 1;
     }
 
     .loader-track {
@@ -216,7 +237,6 @@
       color: var(--text-muted);
     }
 
-    /* البطاقات الزجاجية والأزرار */
     .glass-card {
       background: var(--glass-bg);
       border: 1px solid var(--glass-border);
@@ -307,7 +327,6 @@
       flex-shrink: 0;
     }
 
-    /* الشريط العلوي */
     .top-bar {
       display: flex;
       align-items: center;
@@ -350,7 +369,6 @@
       gap: 6px;
     }
 
-    /* الشاشة الرئيسية */
     .brand-hero-logo {
       display: flex;
       align-items: center;
@@ -447,7 +465,6 @@
       margin-bottom: 18px;
     }
 
-    /* شريط المميزات السفلي */
     .features-strip {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -478,7 +495,6 @@
       font-weight: 700;
     }
 
-    /* الحقول والنماذج */
     .screen-header {
       display: flex;
       align-items: center;
@@ -530,9 +546,7 @@
     .step-panel { display: none; }
     .step-panel.is-current { display: block; }
 
-    .field {
-      margin-bottom: 14px;
-    }
+    .field { margin-bottom: 14px; }
 
     .field label {
       display: block;
@@ -640,7 +654,6 @@
       accent-color: var(--accent-1);
     }
 
-    /* البطاقة الرقمية */
     .member-card {
       position: relative;
       width: 100%;
@@ -715,7 +728,6 @@
       margin-top: 2px;
     }
 
-    /* الأقسام والمنتجات */
     .dept-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -798,7 +810,6 @@
       font-weight: 600;
     }
 
-    /* تفاصيل المنتج */
     .product-gallery {
       position: relative;
       width: 100%;
@@ -908,7 +919,6 @@
       box-shadow: 0 0 0 3px rgba(72, 202, 228, 0.35);
     }
 
-    /* شريط التنقل السفلي الثابت */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -946,7 +956,6 @@
 
     .bnav-btn.is-current { color: var(--accent-2); }
 
-    /* إشعار عائم Toast */
     .toast {
       position: fixed;
       top: 18px;
@@ -973,36 +982,31 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    .sr-canvas {
-      display: none;
-    }
+    .sr-canvas { display: none; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- خلفية حريرية + توهج (بدون اعتراض الضغطات) -->
     <div class="bg-silk-layer" id="bg-silk-slot"></div>
     <div class="bg-glow-layer"></div>
 
-    <!-- شاشة البداية -->
     <div id="splash-screen" role="status" aria-live="polite">
-      <div class="splash-logo-wrap" id="splash-logo-slot"></div>
-      <div class="splash-wordmark">RAR</div>
-      <div class="splash-slogan">SHOP SMARTER • LIVE BETTER</div>
+      <div class="splash-bg-layer" id="splash-bg-slot"></div>
+      <div class="splash-content">
+        <div class="splash-logo-wrap" id="splash-logo-slot"></div>
+        <div class="splash-wordmark">RAR</div>
+        <div class="splash-slogan">SHOP SMARTER • LIVE BETTER</div>
+      </div>
       <div class="splash-loader">
         <div class="loader-track"><div class="loader-fill"></div></div>
         <div class="splash-status">جاري التحميل... Loading luxury experience...</div>
       </div>
     </div>
 
-    <!-- إشعار Toast -->
     <div id="toast" class="toast" role="alert"></div>
-
-    <!-- كانفاس مخفي لتوليد بطاقة PNG -->
     <canvas id="card-canvas" class="sr-canvas" width="952" height="600"></canvas>
 
     <main class="screens-host">
-      <!-- 1. الشاشة الرئيسية -->
       <section id="screen-home" class="screen is-active">
         <header class="top-bar">
           <nav class="top-nav-links" aria-label="التنقل الرئيسي">
@@ -1029,8 +1033,8 @@
 
         <div class="hero-visual" id="hero-models-slot"></div>
 
-        <h1 class="hero-headline">الأناقة خارج حدود الزمن، حيث تلتقي الندرة بالفخامة</h1>
-        <p class="hero-desc"> تعرض بعناية لعصر حديث.. لتعرف الأناقة والرقي</p>
+        <h1 class="hero-headline">الأناقة خارج حدود الزمن، حيث تلتقي الذرة بالفخامة</h1>
+        <p class="hero-desc">متاحة تصنع بعناية لعصر حديث.. لتعرف الأناقة والرقي</p>
 
         <div class="hero-cta-group">
           <button type="button" class="btn btn-primary" data-go="screen-login">تسجيل الدخول</button>
@@ -1061,7 +1065,6 @@
         </div>
       </section>
 
-      <!-- 2. إنشاء الحساب (3 خطوات) -->
       <section id="screen-register" class="screen">
         <div class="screen-header">
           <button type="button" class="icon-btn" data-go="screen-home" aria-label="رجوع">
@@ -1080,13 +1083,12 @@
         </div>
 
         <form id="register-form" class="glass-card" novalidate>
-          <!-- الخطوة 1 -->
           <div class="step-panel is-current" id="reg-step-1">
             <div class="field">
               <label for="reg-name">الاسم الكامل</label>
               <div class="input-wrap">
                 <span class="input-lead"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
-                <input id="reg-name" class="text-input" type="text" placeholder="قم بادخال اسمك ثلاثي" autocomplete="name" />
+                <input id="reg-name" class="text-input" type="text" placeholder="مثال: أحمد مجدي" autocomplete="name" />
               </div>
             </div>
             <div class="field">
@@ -1100,7 +1102,6 @@
             <button type="button" class="btn btn-primary" data-action="reg-next-1">متابعة لرمز التحقق</button>
           </div>
 
-          <!-- الخطوة 2 -->
           <div class="step-panel" id="reg-step-2">
             <p style="font-size:13px;color:var(--text-muted);text-align:center;">
               أدخل رمز التحقق المكون من 4 أرقام<br />
@@ -1119,7 +1120,6 @@
             </div>
           </div>
 
-          <!-- الخطوة 3 -->
           <div class="step-panel" id="reg-step-3">
             <div class="field">
               <label for="reg-password">كلمة المرور الجديدة</label>
@@ -1140,7 +1140,6 @@
         </form>
       </section>
 
-      <!-- 3. بطاقة الدخول الرقمية -->
       <section id="screen-card" class="screen">
         <div class="screen-header">
           <button type="button" class="icon-btn" data-go="screen-home" aria-label="رجوع">
@@ -1182,7 +1181,6 @@
         </div>
       </section>
 
-      <!-- 4. تسجيل الدخول بالبطاقة -->
       <section id="screen-login" class="screen">
         <div class="screen-header">
           <button type="button" class="icon-btn" data-go="screen-home" aria-label="رجوع">
@@ -1229,7 +1227,6 @@
         </form>
       </section>
 
-      <!-- 5. اختيار القسم -->
       <section id="screen-departments" class="screen">
         <div class="screen-header">
           <button type="button" class="icon-btn" data-go="screen-home" aria-label="رجوع">
@@ -1261,7 +1258,6 @@
         </div>
       </section>
 
-      <!-- 6. قسم الرجال -->
       <section id="screen-men" class="screen">
         <div class="screen-header">
           <button type="button" class="icon-btn" data-go="screen-departments" aria-label="رجوع">
@@ -1287,7 +1283,6 @@
         <button type="button" class="btn btn-outline" data-go="screen-departments">رجوع للأقسام</button>
       </section>
 
-      <!-- 7. قسم النساء -->
       <section id="screen-women" class="screen">
         <div class="screen-header">
           <button type="button" class="icon-btn" data-go="screen-departments" aria-label="رجوع">
@@ -1313,7 +1308,6 @@
         <button type="button" class="btn btn-outline" data-go="screen-departments">رجوع للأقسام</button>
       </section>
 
-      <!-- 8. تفاصيل المنتج -->
       <section id="screen-product" class="screen">
         <div class="screen-header">
           <button type="button" class="icon-btn" data-go="screen-departments" aria-label="رجوع">
@@ -1373,7 +1367,6 @@
       </section>
     </main>
 
-    <!-- شريط التنقل السفلي الثابت لشاشات المتجر -->
     <nav id="bottom-nav" class="bottom-nav" aria-label="التنقل السفلي">
       <button type="button" class="bnav-btn" data-go="screen-home">
         <svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
@@ -1396,16 +1389,14 @@
   </div>
 
   <script>
-    // =====================================================
-    // 1. إعدادات الصور القابلة للتعديل في مكان واحد
-    // =====================================================
     const ASSETS = {
-      bgSilk: "",
+      splash: "./splash.jpg",
+      bgSilk: "./home_desktop.jpg",
       logo: "",
-      heroModels: "",
-      menCard: "",
-      womenCard: "",
-      productMain: ""
+      heroModels: "./auth_desktop.jpg",
+      menCard: "./auth_mobaile.jpg",
+      womenCard: "./home_mobaile.jpg",
+      productMain: "./auth_desktop.jpg"
     };
 
     const STORE_KEY = "rar_luxury_account_v1";
@@ -1424,7 +1415,6 @@
       }
     };
 
-    // دالة مساعدة لإنشاء إشعار Toast
     let toastTimer = null;
     function showToast(text) {
       const el = document.getElementById("toast");
@@ -1435,7 +1425,6 @@
       toastTimer = setTimeout(() => el.classList.remove("is-show"), 2600);
     }
 
-    // بديل بصري أنيق عند غياب الصورة أو خطأ التحميل
     function buildFallback(label) {
       const wrap = document.createElement("div");
       wrap.className = "img-fallback";
@@ -1468,6 +1457,7 @@
 
     function initAssets() {
       try {
+        mountImage("splash-bg-slot", ASSETS.splash, "خلفية بداية RAR", "");
         mountImage("bg-silk-slot", ASSETS.bgSilk, "خلفية RAR الحريرية", "");
         if (!ASSETS.bgSilk) {
           const bgSlot = document.getElementById("bg-silk-slot");
@@ -1482,7 +1472,6 @@
       } catch (_) {}
     }
 
-    // التنقل بين الشاشات
     const STORE_SCREENS = new Set(["screen-departments", "screen-men", "screen-women", "screen-product"]);
 
     function goToScreen(screenId) {
@@ -1534,7 +1523,6 @@
       return "AT" + randomFive;
     }
 
-    // رسم البطاقة على HTML5 Canvas وتحميلها بصيغة PNG
     function downloadCardPng() {
       try {
         const canvas = document.getElementById("card-canvas");
@@ -1552,12 +1540,10 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        // إطار معدني خفيف
         ctx.strokeStyle = "rgba(111, 255, 233, 0.55)";
         ctx.lineWidth = 4;
         ctx.strokeRect(18, 18, w - 36, h - 36);
 
-        // لمعة مائلة
         const sheen = ctx.createLinearGradient(0, 0, w, h);
         sheen.addColorStop(0.25, "rgba(255,255,255,0)");
         sheen.addColorStop(0.5, "rgba(255,255,255,0.12)");
@@ -1565,7 +1551,6 @@
         ctx.fillStyle = sheen;
         ctx.fillRect(0, 0, w, h);
 
-        // الشعار والشارة
         ctx.fillStyle = "#FFFFFF";
         ctx.font = "900 62px Arial, sans-serif";
         ctx.fillText("RAR", 64, 118);
@@ -1579,19 +1564,16 @@
         ctx.font = "bold 24px Arial, sans-serif";
         ctx.fillText("VALID ACCESS", w - 252, 97);
 
-        // شريحة إلكترونية
         ctx.fillStyle = "rgba(72, 202, 228, 0.16)";
         ctx.fillRect(64, 240, 110, 82);
         ctx.strokeStyle = "#6FFFE9";
         ctx.lineWidth = 2.5;
         ctx.strokeRect(64, 240, 110, 82);
 
-        // رقم البطاقة
         ctx.fillStyle = "#6FFFE9";
         ctx.font = "900 68px monospace";
         ctx.fillText(state.activeAccount.cardNumber, 220, 304);
 
-        // بيانات العميل
         ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
         ctx.font = "bold 24px Arial, sans-serif";
         ctx.fillText("MEMBER CARD", 64, 465);
@@ -1618,7 +1600,6 @@
       }
     }
 
-    // استعادة الحالة من localStorage بأمان
     function loadSavedState() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
@@ -1647,7 +1628,6 @@
       updateDigitalCardView(acc);
     }
 
-    // سلوك خانات OTP
     function initOtpInputs() {
       try {
         const digits = Array.from(document.querySelectorAll(".otp-digit"));
@@ -1665,7 +1645,6 @@
       } catch (_) {}
     }
 
-    // معالجة إرسال النماذج لمنع إعادة تحميل الصفحة
     function initForms() {
       const regForm = document.getElementById("register-form");
       if (regForm) regForm.addEventListener("submit", (e) => e.preventDefault());
@@ -1674,9 +1653,6 @@
       if (loginForm) loginForm.addEventListener("submit", (e) => e.preventDefault());
     }
 
-    // =====================================================
-    // 2. Event Delegation واحد لكل الأزرار والتفاعلات
-    // =====================================================
     document.addEventListener("click", (e) => {
       const goBtn = e.target.closest("[data-go]");
       if (goBtn) {
@@ -1840,7 +1816,6 @@
       }
     });
 
-    // تهيئة التطبيق + إخفاء شاشة البداية بعد 2000ms ثابتة
     document.addEventListener("DOMContentLoaded", () => {
       initAssets();
       loadSavedState();
