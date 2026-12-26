@@ -45,6 +45,7 @@
     }
     .stage-frame.active { display: block; }
 
+    .stage-frame picture,
     .stage-img {
       display: block;
       width: auto;
@@ -56,12 +57,37 @@
       -webkit-user-drag: none;
     }
 
+    @media (max-width: 768px), (orientation: portrait) {
+      .stage-frame.active {
+        width: 100%;
+        max-width: 480px;
+      }
+      .stage-frame picture,
+      .stage-img {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - 12px);
+      }
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+    }
+    .layer-mobile { display: none; }
+    .layer-desktop { display: block; }
+
+    @media (max-width: 768px), (orientation: portrait) {
+      .layer-desktop { display: none; }
+      .layer-mobile { display: block; }
+    }
+
     .hotspot {
       position: absolute;
       background: transparent;
       border: none;
       cursor: pointer;
-      z-index: 5;
       -webkit-tap-highlight-color: transparent;
     }
     body.debug-boxes .hotspot {
@@ -218,8 +244,12 @@
 
   <div class="stage-wrap">
     <section id="frame-home" class="stage-frame active" data-mode="home">
-      <img class="stage-img" src="./auth_desktop.jpg" alt="RAR Home" />
-      <div class="layer">
+      <picture>
+        <source media="(max-width: 768px), (orientation: portrait)" srcset="./home_mobaile.jpg" />
+        <img class="stage-img" src="./auth_desktop.jpg" alt="RAR Home" />
+      </picture>
+
+      <div class="layer layer-desktop">
         <button class="hotspot" style="left:2.8%;top:3.5%;width:4.5%;height:7%;" onclick="openSheet('login')" title="بحث"></button>
         <button class="hotspot" style="left:7.2%;top:3.5%;width:4.5%;height:7%;" onclick="openSheet('login')" title="الحقيبة"></button>
         <button class="hotspot" style="left:55.5%;top:4.2%;width:8%;height:6%;" onclick="switchMode('home')" title="الرئيسية"></button>
@@ -234,11 +264,25 @@
         <button class="hotspot" style="left:28.5%;top:93.5%;width:14%;height:5.5%;" onclick="recoverWA()" title="دعم متواصل"></button>
         <button class="hotspot" style="left:7.5%;top:93.5%;width:18%;height:5.5%;" onclick="openSheet('register')" title="تجربة تسوق مميزة"></button>
       </div>
+
+      <div class="layer layer-mobile">
+        <button class="hotspot" style="left:11%;top:46.5%;width:78%;height:7.2%;" onclick="openSheet('login')" title="Email or Phone Number"></button>
+        <button class="hotspot" style="left:11%;top:55.5%;width:66%;height:7.2%;" onclick="openSheet('login')" title="Password"></button>
+        <button class="hotspot" style="left:77%;top:55.5%;width:12%;height:7.2%;" onclick="toggleEye()" title="إظهار كلمة المرور"></button>
+        <button class="hotspot" style="left:65.5%;top:64.5%;width:23.5%;height:4.2%;" onclick="recoverWA()" title="Forgot Password"></button>
+        <button class="hotspot" style="left:11%;top:71.2%;width:78%;height:7.8%;" onclick="openSheet('login')" title="Sign In"></button>
+        <button class="hotspot" style="left:11%;top:85.2%;width:78%;height:7.2%;" onclick="openSheet('register')" title="Continue with Google"></button>
+        <button class="hotspot" style="left:59.5%;top:93.5%;width:14.5%;height:4.2%;" onclick="openSheet('register')" title="Sign Up"></button>
+      </div>
     </section>
 
     <section id="frame-auth" class="stage-frame" data-mode="auth">
-      <img class="stage-img" src="./home_mobaile.jpg" alt="RAR Auth" />
-      <div class="layer">
+      <picture>
+        <source media="(max-width: 768px), (orientation: portrait)" srcset="./auth_mobaile.jpg" />
+        <img class="stage-img" src="./home_mobaile.jpg" alt="RAR Auth" />
+      </picture>
+
+      <div class="layer layer-mobile">
         <button class="hotspot" style="left:11%;top:46.5%;width:78%;height:7.2%;" onclick="openSheet('login')" title="Email or Phone Number"></button>
         <button class="hotspot" style="left:11%;top:55.5%;width:66%;height:7.2%;" onclick="openSheet('login')" title="Password"></button>
         <button class="hotspot" style="left:77%;top:55.5%;width:12%;height:7.2%;" onclick="toggleEye()" title="إظهار كلمة المرور"></button>
