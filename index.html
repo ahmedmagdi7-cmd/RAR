@@ -3,844 +3,325 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RAR Luxury Fashion Platform</title>
+  <title>RAR — Entry & Auth</title>
   <style>
     :root {
-      --splash-bg: url("./splash.jpg");
-      --home-bg: url("./home.jpg");
-      --auth-bg: url("./auth.jpg");
-
-      --velvet-dark: #13040e;
-      --velvet-mid: #310920;
+      --home-img: url("./home_desktop.jpg");
+      --auth-img: url("./auth_desktop.jpg");
+      --stage-w: min(100vw, 1280px);
+      --stage-ratio: 16 / 9;
       --cyan: #36e7ff;
-      --cyan-soft: rgba(54, 231, 255, 0.2);
-      --glass: rgba(24, 8, 19, 0.78);
-      --border: rgba(255, 255, 255, 0.2);
-      --text: #f9f5f8;
-      --muted: #d1c0cb;
+      --glass: rgba(18, 6, 15, 0.92);
+      --border: rgba(54, 231, 255, 0.45);
+    }
+
+    @media (max-width: 768px), (orientation: portrait) {
+      :root {
+        --home-img: url("./home_mobaile.jpg");
+        --auth-img: url("./auth_mobaile.jpg");
+        --stage-w: min(100vw, 460px);
+        --stage-ratio: 9 / 16;
+      }
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
+      background: #0d0309;
+      color: #f9f5f8;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: radial-gradient(circle at 50% 15%, var(--velvet-mid), var(--velvet-dark) 75%);
-      color: var(--text);
       min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow-x: hidden;
     }
 
-    .screen { display: none; min-height: 100vh; position: relative; }
-    .screen.active { display: flex; flex-direction: column; }
-
-    .frame-shell {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 22px;
-      background: linear-gradient(180deg, rgba(14, 4, 11, 0.65), rgba(12, 3, 9, 0.9));
-    }
-
-    /* Screen 1: Splash */
-    #splash-screen { background: var(--splash-bg) center/cover no-repeat; }
-    .splash-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      padding: 24px;
-      background: radial-gradient(circle, rgba(18, 5, 14, 0.35), rgba(11, 3, 8, 0.82));
-      text-align: center;
-    }
-    .rar-mark {
-      font-size: clamp(54px, 11vw, 92px);
-      font-weight: 800;
-      letter-spacing: 6px;
-      color: #f3f9ff;
-      text-shadow: 0 0 26px rgba(54, 231, 255, 0.72);
-    }
-    .loader-track {
-      width: min(320px, 82vw);
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+    .stage-frame {
+      position: relative;
+      width: var(--stage-w);
+      aspect-ratio: var(--stage-ratio);
+      max-height: 100vh;
       overflow: hidden;
-      border: 1px solid rgba(54, 231, 255, 0.35);
-    }
-    .loader-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #27d2f0, #8cf7ff);
-      transition: width 2s linear;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78);
     }
 
-    /* Auth / Flow Part 1 */
-    #auth-screen { background: var(--auth-bg) center/cover no-repeat; }
-    .phone-card {
+    .screen {
+      display: none;
+      position: relative;
       width: 100%;
-      max-width: 450px;
-      margin: auto;
-      padding: 26px;
-      border-radius: 28px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      height: 100%;
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
     }
-    .top-switch { display: flex; gap: 8px; margin-bottom: 18px; }
-    .pill-tab {
-      flex: 1;
-      padding: 9px 10px;
+    .screen.active { display: block; }
+
+    #screen-home { background-image: var(--home-img); }
+    #screen-auth { background-image: var(--auth-img); }
+
+    .hotspot {
+      position: absolute;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 5;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.debug-boxes .hotspot {
+      background: rgba(54, 231, 255, 0.18);
+      border: 1px dashed var(--cyan);
+    }
+
+    /* إحداثيات الهيرو (ديسكتوب) */
+    .hero-btn-login { left: 54.5%; top: 69%; width: 17.5%; height: 9.5%; }
+    .hero-btn-reg   { left: 35.5%; top: 69%; width: 17.5%; height: 9.5%; }
+
+    /* إحداثيات الدخول (ديسكتوب) */
+    .auth-in-user   { left: 36.5%; top: 46%;   width: 27%;   height: 6.5%; }
+    .auth-in-pass   { left: 36.5%; top: 53.5%; width: 23%;   height: 6.5%; }
+    .auth-eye       { left: 59.5%; top: 53.5%; width: 4%;    height: 6.5%; }
+    .auth-forgot    { left: 55.5%; top: 61%;   width: 8%;    height: 4%; }
+    .auth-signin    { left: 37%;   top: 65.5%; width: 26%;   height: 6.8%; }
+    .auth-google    { left: 37%;   top: 77.5%; width: 26%;   height: 6.2%; }
+    .auth-signup    { left: 53.5%; top: 85.2%; width: 5.5%;  height: 4%; }
+
+    @media (max-width: 768px), (orientation: portrait) {
+      .hero-btn-login { left: 5%;    top: 72.5%; width: 90%; height: 9%; }
+      .hero-btn-reg   { left: 5%;    top: 83%;   width: 90%; height: 8.5%; }
+
+      .auth-in-user   { left: 14%;   top: 44%;   width: 72%; height: 6.5%; }
+      .auth-in-pass   { left: 14%;   top: 52.5%; width: 61%; height: 6.5%; }
+      .auth-eye       { left: 75%;   top: 52.5%; width: 11%; height: 6.5%; }
+      .auth-forgot    { left: 65%;   top: 61.5%; width: 22%; height: 4%; }
+      .auth-signin    { left: 13.5%; top: 66.5%; width: 73%; height: 7%; }
+      .auth-google    { left: 13.5%; top: 79.5%; width: 73%; height: 6.5%; }
+      .auth-signup    { left: 61%;   top: 87.5%; width: 16%; height: 4.5%; }
+    }
+
+    .hud {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 90;
+      display: flex;
+      gap: 6px;
+    }
+    .hud-btn {
+      padding: 6px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--muted);
-      font-size: 12px;
+      background: rgba(16, 5, 13, 0.85);
+      color: var(--cyan);
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
-    .pill-tab.active {
-      background: var(--cyan-soft);
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
 
-    .stepper {
-      display: flex;
+    .sheet {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(9, 2, 7, 0.75);
+      backdrop-filter: blur(6px);
       align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .sheet.open { display: flex; }
+    .sheet-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+    }
+    .sheet-head {
+      display: flex;
       justify-content: space-between;
-      margin: 12px 0 18px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .step-node { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
-    .step-circle {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-    }
-    .step-node.active .step-circle {
-      background: var(--cyan);
-      color: #071217;
-      border-color: var(--cyan);
-    }
-
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
-    .input-wrap {
-      display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 0 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(13, 4, 10, 0.82);
+      margin-bottom: 12px;
     }
-    .input-wrap input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      padding: 12px 0;
+    .close-x {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      border-radius: 999px;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: #d5c5d0; margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(12, 4, 10, 0.92);
+      color: #fff;
       outline: none;
-      font-size: 14px;
     }
-    .otp-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; direction: ltr; }
+    .otp-row {
+      display: grid;
+      grid-template-columns: repeat(4, 48px);
+      justify-content: center;
+      gap: 10px;
+      direction: ltr;
+      margin: 10px auto;
+    }
     .otp-box {
-      height: 48px;
+      width: 48px;
+      height: 52px;
+      padding: 0;
       text-align: center;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 800;
+      line-height: 52px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(13, 4, 10, 0.85);
+      background: rgba(13, 4, 10, 0.95);
       color: var(--cyan);
       outline: none;
+      font-variant-numeric: tabular-nums;
     }
-
-    /* Screen 3: Luxury Digital Entry Card */
-    .metal-card {
-      position: relative;
-      margin: 16px 0;
-      padding: 22px;
-      border-radius: 22px;
-      background:
-        radial-gradient(circle at 82% 24%, rgba(54, 231, 255, 0.34), transparent 48%),
-        linear-gradient(135deg, #4b102d 0%, #190915 55%, #0e2e3d 100%);
-      border: 1px solid rgba(54, 231, 255, 0.55);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-    }
-    .metal-top { display: flex; justify-content: space-between; align-items: center; }
-    .chip-emv {
-      width: 44px;
-      height: 32px;
-      margin: 16px 0 12px;
-      border-radius: 7px;
-      background: linear-gradient(135deg, #e7d7b8, #9c8866);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-    }
-    .metal-code {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      color: var(--cyan);
-      direction: ltr;
-      text-align: left;
-    }
-    .metal-foot {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 14px;
-      font-size: 11px;
-      letter-spacing: 1px;
-      color: var(--muted);
-    }
-
     .btn-cyan {
       width: 100%;
-      padding: 13px 16px;
-      border-radius: 14px;
+      padding: 12px;
+      border-radius: 12px;
       border: none;
       background: linear-gradient(90deg, #27d3f2, #7cf5ff);
       color: #071217;
       font-weight: 800;
-      font-size: 14px;
       cursor: pointer;
+      margin-top: 6px;
     }
-    .btn-dark {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
-    /* Store / Flow Part 2 */
-    #store-screen { background: var(--home-bg) center/cover no-repeat; }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 14px 18px;
-      border-radius: 18px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-    }
-    .gateway-box {
-      max-width: 520px;
-      margin: 22px auto;
-      padding: 20px;
-      border-radius: 24px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(16px);
-    }
-    .gate-btn {
-      width: 100%;
-      margin-top: 14px;
-      padding: 22px;
-      border-radius: 18px;
-      border: 1px solid rgba(54, 231, 255, 0.4);
-      background: linear-gradient(135deg, rgba(66, 15, 41, 0.85), rgba(18, 8, 16, 0.92));
-      color: var(--text);
-      text-align: right;
-      cursor: pointer;
-    }
-    .gate-btn:hover { border-color: var(--cyan); }
-
-    .search-bar {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: rgba(14, 5, 11, 0.82);
-      color: var(--text);
-      margin: 12px 0 16px;
-      outline: none;
-    }
-    .cat-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    .cat-tile {
-      padding: 18px 14px;
-      border-radius: 18px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      text-align: center;
-      cursor: pointer;
-    }
-    .cat-tile.active { border-color: var(--cyan); background: rgba(54, 231, 255, 0.14); }
-
-    .detail-panel {
-      margin-top: 18px;
-      padding: 20px;
-      border-radius: 22px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
-    }
-    .preview-box {
-      min-height: 240px;
-      border-radius: 18px;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle, rgba(54, 231, 255, 0.2), rgba(12, 3, 9, 0.88));
-      border: 1px solid var(--border);
-    }
-    .swatches { display: flex; gap: 10px; margin: 10px 0; }
-    .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.45); cursor: pointer; }
-    .swatch.active { border-color: var(--cyan); transform: scale(1.12); }
-    .sizes { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-    .size-btn {
-      padding: 7px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
-      cursor: pointer;
-    }
-    .size-btn.active { border-color: var(--cyan); color: var(--cyan); background: var(--cyan-soft); }
-
-    .admin-drawer {
-      display: none;
-      margin-top: 14px;
-      padding: 16px;
-      border-radius: 18px;
-      background: rgba(16, 6, 13, 0.92);
-      border: 1px dashed var(--cyan);
-    }
-    .admin-drawer.open { display: block; }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: rgba(18, 6, 15, 0.95);
-      border: 1px solid var(--cyan);
-      color: var(--text);
-      padding: 12px 20px;
-      border-radius: 14px;
-      opacity: 0;
-      pointer-events: none;
-      transition: 0.25s ease;
-      z-index: 9999;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .msg { color: var(--cyan); font-size: 13px; min-height: 18px; margin-top: 8px; }
+    .msg { color: var(--cyan); font-size: 12px; min-height: 16px; margin-top: 6px; }
   </style>
 </head>
 <body>
+  <div class="hud">
+    <button class="hud-btn" onclick="document.body.classList.toggle('debug-boxes')">حدود الأزرار</button>
+    <button class="hud-btn" onclick="goScreen(current==='screen-home'?'screen-auth':'screen-home')">تبديل الشاشة</button>
+  </div>
 
-  <!-- Screen 1: Splash (2s) -->
-  <section id="splash-screen" class="screen active">
-    <div class="splash-wrap">
-      <div class="rar-mark">RAR</div>
-      <div class="muted">SHOP SMARTER • LIVE BETTER</div>
-      <div class="loader-track"><div id="loader-fill" class="loader-fill"></div></div>
-      <div class="muted">جاري التحميل... Loading luxury experience...</div>
-    </div>
-  </section>
+  <main class="stage-frame">
+    <section id="screen-home" class="screen active">
+      <button class="hotspot hero-btn-login" onclick="goScreen('screen-auth')" title="تسجيل الدخول"></button>
+      <button class="hotspot hero-btn-reg" onclick="openSheet('register')" title="إنشاء الحساب"></button>
+    </section>
 
-  <!-- Screens 2, 3, 4: Registration, Card, Login -->
-  <section id="auth-screen" class="screen">
-    <div class="frame-shell">
-      <div class="phone-card">
-        <div class="top-switch">
-          <button id="tab-reg" class="pill-tab active" onclick="switchFlow('reg')">تسجيل جديد</button>
-          <button id="tab-card" class="pill-tab" onclick="switchFlow('card')">بطاقة الدخول</button>
-          <button id="tab-login" class="pill-tab" onclick="switchFlow('login')">دخول بالبطاقة</button>
+    <section id="screen-auth" class="screen">
+      <button class="hotspot auth-in-user" onclick="openSheet('login')" title="رقم البطاقة / الهاتف"></button>
+      <button class="hotspot auth-in-pass" onclick="openSheet('login')" title="كلمة المرور"></button>
+      <button class="hotspot auth-eye" onclick="toggleEye()" title="إظهار كلمة المرور"></button>
+      <button class="hotspot auth-forgot" onclick="recoverWA()" title="نسيت كلمة المرور"></button>
+      <button class="hotspot auth-signin" onclick="openSheet('login')" title="Sign In"></button>
+      <button class="hotspot auth-google" onclick="openSheet('register')" title="البطاقة الرقمية"></button>
+      <button class="hotspot auth-signup" onclick="openSheet('register')" title="Sign Up"></button>
+    </section>
+  </main>
+
+  <div id="sheet" class="sheet" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <strong id="sheet-title">RAR</strong>
+        <button class="close-x" onclick="closeSheet()">✕</button>
+      </div>
+
+      <div id="view-login" class="view">
+        <div class="field"><label>رقم البطاقة</label><input id="in-card" placeholder="RA48291" /></div>
+        <div class="field"><label>كلمة المرور</label><input id="in-pin" type="password" placeholder="••••" /></div>
+        <button class="btn-cyan" onclick="doLogin()">دخول</button>
+        <div id="msg-login" class="msg"></div>
+      </div>
+
+      <div id="view-register" class="view" style="display:none;">
+        <div class="field"><label>الاسم الكامل</label><input id="reg-name" placeholder="أحمد مجدي" /></div>
+        <div class="field"><label>رقم الواتساب</label><input id="reg-phone" placeholder="2499..." /></div>
+        <div class="field"><label>كلمة المرور (4+)</label><input id="reg-pin" type="password" placeholder="••••" /></div>
+        <div class="otp-row">
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
+          <input class="otp-box" maxlength="1" inputmode="numeric" />
         </div>
-
-        <!-- Step 2: 3-Step Registration -->
-        <div id="flow-reg">
-          <h2 style="text-align:center;">تسجيل حساب RAR</h2>
-          <div class="stepper">
-            <div id="st-1" class="step-node active"><div class="step-circle">1</div><span>الاسم والواتساب</span></div>
-            <div id="st-2" class="step-node"><div class="step-circle">2</div><span>OTP</span></div>
-            <div id="st-3" class="step-node"><div class="step-circle">3</div><span>كلمة المرور</span></div>
-          </div>
-
-          <div id="reg-p1">
-            <div class="field">
-              <label>الاسم الكامل</label>
-              <div class="input-wrap"><input id="reg-name" type="text" placeholder="User Name" /></div>
-            </div>
-            <div class="field">
-              <label>رقم الواتساب</label>
-              <div class="input-wrap"><input id="reg-phone" type="tel" placeholder="WhatsApp Number" /></div>
-            </div>
-            <button class="btn-cyan" onclick="sendOtp()">إرسال رمز OTP</button>
-          </div>
-
-          <div id="reg-p2" class="hidden">
-            <div class="field">
-              <label>رمز التحقق OTP</label>
-              <div class="otp-row">
-                <input class="otp-box" maxlength="1" oninput="focusNext(this,0)" />
-                <input class="otp-box" maxlength="1" oninput="focusNext(this,1)" />
-                <input class="otp-box" maxlength="1" oninput="focusNext(this,2)" />
-                <input class="otp-box" maxlength="1" oninput="focusNext(this,3)" />
-              </div>
-            </div>
-            <button class="btn-cyan" onclick="verifyOtp()">تأكيد الرمز</button>
-          </div>
-
-          <div id="reg-p3" class="hidden">
-            <div class="field">
-              <label>كلمة المرور الجديدة</label>
-              <div class="input-wrap"><input id="reg-pin" type="password" placeholder="Create Password" /></div>
-            </div>
-            <div class="muted" style="margin-bottom:10px;">قبل إصدار بطاقة RAR • تأكيد وإصدار البطاقة</div>
-            <button class="btn-cyan" onclick="issueCard()">تأكيد وإصدار البطاقة ←</button>
-          </div>
-          <div id="reg-msg" class="msg"></div>
-        </div>
-
-        <!-- Step 3: Digital Entry Card -->
-        <div id="flow-card" class="hidden">
-          <h2 style="text-align:center;">بطاقة الدخول الرقمية</h2>
-          <div class="muted" style="text-align:center;">Digital Entry Card</div>
-          <div class="metal-card">
-            <div class="metal-top">
-              <strong style="font-size:24px;letter-spacing:2px;">RAR</strong>
-              <span id="card-tier-label" style="font-size:11px;color:var(--cyan);">MEMBER CARD</span>
-            </div>
-            <div class="chip-emv"></div>
-            <div id="card-code-view" class="metal-code">RA48291</div>
-            <div class="metal-foot">
-              <span id="card-holder-view">RAR MEMBER</span>
-              <span>VALID ACCESS</span>
-            </div>
-          </div>
-          <button class="btn-cyan" onclick="downloadCardPng()">تحميل بصيغة PNG • Download PNG Card</button>
-          <button class="btn-dark" onclick="switchFlow('login')">الانتقال لتسجيل الدخول بالبطاقة</button>
-          <div class="muted" style="text-align:center;margin-top:8px;">احفظ البطاقة على جهازك</div>
-        </div>
-
-        <!-- Step 4: Card Login -->
-        <div id="flow-login" class="hidden">
-          <h2 style="text-align:center;">تسجيل الدخول بالبطاقة</h2>
-          <div class="muted" style="text-align:center;margin-bottom:14px;">Card Login</div>
-          <div class="field">
-            <label>رقم البطاقة</label>
-            <div class="input-wrap"><input id="login-card" type="text" placeholder="RA48291" /></div>
-          </div>
-          <div class="field">
-            <label>كلمة المرور</label>
-            <div class="input-wrap">
-              <input id="login-pin" type="password" placeholder="Password" />
-              <button type="button" onclick="togglePinEye()" style="background:none;border:none;color:var(--muted);cursor:pointer;">👁</button>
-            </div>
-          </div>
-          <label class="muted" style="display:flex;gap:8px;align-items:center;margin-bottom:14px;">
-            <input type="checkbox" checked /> تذكرني • Remember Me
-          </label>
-          <button class="btn-cyan" onclick="loginWithCard()">← تسجيل الدخول • Sign In</button>
-          <button class="btn-dark" onclick="recoverWhatsApp()">استعادة عبر الواتساب</button>
-          <div id="login-msg" class="msg"></div>
-        </div>
+        <button class="btn-cyan" onclick="issueCard()">إصدار بطاقة RAR</button>
+        <div id="msg-reg" class="msg"></div>
       </div>
     </div>
-  </section>
-
-  <!-- Part 2: Categories & Product Detail -->
-  <section id="store-screen" class="screen">
-    <div class="frame-shell">
-      <header class="topbar">
-        <div>
-          <strong>RAR</strong>
-          <span id="session-info" class="muted" style="margin-right:8px;"></span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="pill-tab" onclick="toggleAdmin()">الإدارة (RAR2026)</button>
-          <button class="pill-tab" onclick="logout()">خروج</button>
-        </div>
-      </header>
-
-      <div id="admin-drawer" class="admin-drawer">
-        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-          <select id="tier-select" onchange="setTier(this.value)" style="padding:10px;border-radius:12px;background:#140610;color:#fff;border:1px solid var(--border);">
-            <option value="brand">RAR BRAND</option>
-            <option value="silver">SILVER VIP</option>
-            <option value="gold">GOLD VIP</option>
-          </select>
-          <input id="swatch-picker" type="color" value="#36e7ff" style="width:56px;height:40px;border:none;border-radius:10px;" />
-          <button class="pill-tab active" onclick="addSwatch()">إضافة لون للقطعة</button>
-        </div>
-      </div>
-
-      <!-- 01: Gateway -->
-      <div id="gateway-view" class="gateway-box">
-        <h2 style="text-align:center;">اختر وجهتك للأناقة</h2>
-        <button class="gate-btn" onclick="openGender('men')">
-          <strong>القسم الرجالي</strong>
-          <div class="muted">بدلات وبليزرات • قمصان فاخرة • بناطيل صوف • أحذية جلدية • إكسسوارات</div>
-        </button>
-        <button class="gate-btn" onclick="openGender('women')">
-          <strong>القسم النسائي</strong>
-          <div class="muted">فساتين سهرة • عبايات حرير • معاطف فاخرة • أحذية وحقائب • إكسسوارات فاخرة</div>
-        </button>
-      </div>
-
-      <!-- 02 / 03 / 04: Categories & Detail -->
-      <div id="catalog-view" class="hidden">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px;">
-          <h2 id="gender-title">قسم الرجال</h2>
-          <button class="pill-tab" style="flex:0 0 auto;padding:10px 16px;" onclick="backToGateway()">← رجوع للأقسام</button>
-        </div>
-
-        <input id="search-input" class="search-bar" type="text" placeholder="ابحث عن الأناقة..." oninput="renderCategories()" />
-        <div id="cat-grid" class="cat-grid"></div>
-
-        <div id="detail-panel" class="detail-panel">
-          <div class="preview-box">
-            <div id="detail-visual" style="width:150px;height:150px;border-radius:20px;display:grid;place-items:center;font-weight:800;border:1px solid rgba(255,255,255,0.3);">RAR</div>
-          </div>
-          <div>
-            <h3 id="detail-name">معطف صوف فاخر - RAR</h3>
-            <div id="detail-price" style="font-size:20px;font-weight:800;color:var(--cyan);margin:6px 0;">1,250 SAR</div>
-            <div id="detail-deposit" class="muted">دفعة مقدمة 50% (625 SAR)</div>
-            <div id="detail-fabric" class="muted" style="margin-top:6px;">نوع القماش: صوف كشمير فاخر</div>
-
-            <div class="muted" style="margin-top:12px;">المقاس:</div>
-            <div id="detail-sizes" class="sizes"></div>
-
-            <div class="muted" style="margin-top:8px;">اللون:</div>
-            <div id="detail-colors" class="swatches"></div>
-
-            <button class="btn-cyan" style="margin-top:14px;" onclick="sendOrderWhatsApp()">
-              أضف إلى الحقيبة وتواصل مع الإدارة
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div id="toast" class="toast"></div>
+  </div>
 
   <script>
-    const ADMIN_WHATSAPP = "249902358502";
-    const ADMIN_PASSCODE = "RAR2026";
+    const ADMIN_WA = "249902358502";
+    let current = "screen-home";
 
-    const DATA = {
-      men: [
-        { cat: "بدلات وبليزرات", name: "بدلة توكسيدو ليلية - RAR", price: 1480, fabric: "صوف إيطالي 100%", sizes: ["S", "M", "L", "XL"], colors: ["#2b0c1d", "#18181f", "#1b4a59"] },
-        { cat: "قمصان فاخرة", name: "قميص حرير ملكي - RAR", price: 540, fabric: "قطن حريري ناعم", sizes: ["M", "L", "XL"], colors: ["#f1f5f9", "#2a1220", "#164654"] },
-        { cat: "بناطيل صوف", name: "بنطال صوف مستقيم - RAR", price: 620, fabric: "صوف كشمير مخلوط", sizes: ["M", "L", "XL"], colors: ["#18161a", "#3d1629"] },
-        { cat: "أحذية جلدية", name: "حذاء جلد إيطالي - RAR", price: 890, fabric: "جلد عجل طبيعي", sizes: ["41", "42", "43", "44"], colors: ["#3a1924", "#151316"] },
-        { cat: "إكسسوارات", name: "ساعة كرونوغراف محدودة - RAR", price: 1950, fabric: "فولاذ مصقول + زجاج ياقوتي", sizes: ["موحد"], colors: ["#133642", "#9e7b2f"] }
-      ],
-      women: [
-        { cat: "فساتين سهرة", name: "فستان سهرة عنابي - RAR", price: 1620, fabric: "ستان حريري ثقيل", sizes: ["S", "M", "L"], colors: ["#52102c", "#161119"] },
-        { cat: "عبايات حرير", name: "عباية ندى الفاخرة - RAR", price: 1180, fabric: "كريب كوري فاخر", sizes: ["52", "54", "56", "58"], colors: ["#191016", "#3e1327"] },
-        { cat: "معاطف فاخرة", name: "معطف صوف فاخر - RAR", price: 1250, fabric: "صوف كشمير فاخر", sizes: ["S", "M", "L", "XL"], colors: ["#4d1c2e", "#1d1a20", "#696e75"] },
-        { cat: "أحذية وحقائب", name: "حقيبة كتف جلدية - RAR", price: 980, fabric: "جلد فاخر مع لمسة معدنية", sizes: ["موحد"], colors: ["#3d0d24", "#1a3c4a"] },
-        { cat: "إكسسوارات فاخرة", name: "وشاح حرير مطرز - RAR", price: 460, fabric: "حرير طبيعي 100%", sizes: ["موحد"], colors: ["#7a2844", "#245869"] }
-      ]
-    };
-
-    let state = {
-      user: null,
-      draft: { name: "", phone: "", otp: "", card: "RA48291", tier: "brand" },
-      gender: "men",
-      activeItem: DATA.men[0],
-      adminUnlocked: false
-    };
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2800);
-    }
-
-    function showScreen(id) {
+    function goScreen(id) {
+      current = id;
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
     }
 
-    function runSplash() {
-      const bar = document.getElementById("loader-fill");
-      bar.style.width = "0%";
-      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = "100%"; }));
-      setTimeout(() => { showScreen("auth-screen"); switchFlow("reg"); }, 2000);
+    function openSheet(name) {
+      document.getElementById("sheet-title").textContent = name === "login" ? "تسجيل الدخول" : "إنشاء حساب";
+      document.querySelectorAll(".view").forEach(v => v.style.display = "none");
+      document.getElementById("view-" + name).style.display = "block";
+      document.getElementById("sheet").classList.add("open");
+    }
+    function closeSheet() { document.getElementById("sheet").classList.remove("open"); }
+
+    function toggleEye() {
+      const el = document.getElementById("in-pin");
+      el.type = el.type === "password" ? "text" : "password";
+      openSheet("login");
     }
 
-    function switchFlow(flow) {
-      ["reg", "card", "login"].forEach(k => {
-        document.getElementById("tab-" + k).classList.toggle("active", k === flow);
-        document.getElementById("flow-" + k).classList.toggle("hidden", k !== flow);
+    const otpBoxes = Array.from(document.querySelectorAll(".otp-box"));
+    otpBoxes.forEach((box, idx) => {
+      box.addEventListener("input", () => {
+        box.value = box.value.replace(/\D/g, "").slice(0, 1);
+        if (box.value && otpBoxes[idx + 1]) otpBoxes[idx + 1].focus();
       });
-    }
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && otpBoxes[idx - 1]) otpBoxes[idx - 1].focus();
+      });
+    });
 
-    function setStep(n) {
-      [1, 2, 3].forEach(i => document.getElementById("st-" + i).classList.toggle("active", i === n));
-      document.getElementById("reg-p1").classList.toggle("hidden", n !== 1);
-      document.getElementById("reg-p2").classList.toggle("hidden", n !== 2);
-      document.getElementById("reg-p3").classList.toggle("hidden", n !== 3);
-    }
-
-    function focusNext(input, idx) {
-      const boxes = document.querySelectorAll(".otp-box");
-      if (input.value && boxes[idx + 1]) boxes[idx + 1].focus();
-    }
-
-    function sendOtp() {
-      const name = document.getElementById("reg-name").value.trim();
-      const phone = document.getElementById("reg-phone").value.trim();
-      if (!name || !phone) return setMsg("reg-msg", "أدخل الاسم ورقم الواتساب.");
-      const otp = String(Math.floor(1000 + Math.random() * 9000));
-      state.draft = { ...state.draft, name, phone, otp };
-      const boxes = document.querySelectorAll(".otp-box");
-      otp.split("").forEach((d, i) => boxes[i].value = d);
-      setStep(2);
-      setMsg("reg-msg", "تم تعبئة رمز OTP التجريبي: " + otp);
-    }
-
-    function verifyOtp() {
-      const entered = Array.from(document.querySelectorAll(".otp-box")).map(i => i.value).join("");
-      if (entered !== state.draft.otp) return setMsg("reg-msg", "رمز OTP غير مطابق.");
-      setStep(3);
-      setMsg("reg-msg", "");
-    }
-
-    async function sha256(text) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    async function hashPin(pin, card) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${card}:${pin}:rar`));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
     async function issueCard() {
+      const name = document.getElementById("reg-name").value.trim();
+      const phone = document.getElementById("reg-phone").value.trim();
       const pin = document.getElementById("reg-pin").value.trim();
-      if (pin.length < 4) return setMsg("reg-msg", "كلمة المرور يجب أن تكون 4 خانات فأكثر.");
+      const otp = otpBoxes.map(b => b.value).join("");
+      if (!name || !phone || pin.length < 4 || otp.length < 4) {
+        return (document.getElementById("msg-reg").textContent = "أكمل البيانات ورمز OTP (4 أرقام).");
+      }
       const card = "RA" + Math.floor(10000 + Math.random() * 90000);
-      const account = {
-        name: state.draft.name,
-        phone: state.draft.phone,
-        card,
-        tier: "brand",
-        pinHash: await sha256(`${card}:${pin}:rar-salt`)
-      };
-      localStorage.setItem("rar_acc_" + card, JSON.stringify(account));
-      localStorage.setItem("rar_phone_" + account.phone, card);
-      state.draft = account;
-      syncCardPreview(account);
-      switchFlow("card");
+      localStorage.setItem("rar_" + card, JSON.stringify({ name, phone, card, pinHash: await hashPin(pin, card) }));
+      document.getElementById("in-card").value = card;
+      document.getElementById("msg-reg").textContent = "تم إصدار البطاقة: " + card;
     }
 
-    function syncCardPreview(acc) {
-      document.getElementById("card-code-view").textContent = acc.card;
-      document.getElementById("card-holder-view").textContent = acc.name || "RAR MEMBER";
-      document.getElementById("card-tier-label").textContent = (acc.tier || "brand").toUpperCase() + " CARD";
-      document.getElementById("login-card").value = acc.card;
-    }
-
-    function downloadCardPng() {
-      const acc = state.draft;
-      const canvas = document.createElement("canvas");
-      canvas.width = 960;
-      canvas.height = 560;
-      const ctx = canvas.getContext("2d");
-
-      const grad = ctx.createLinearGradient(0, 0, 960, 560);
-      grad.addColorStop(0, "#4b102d");
-      grad.addColorStop(0.55, "#190915");
-      grad.addColorStop(1, "#0e2e3d");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 960, 560);
-
-      const glow = ctx.createRadialGradient(780, 140, 20, 780, 140, 260);
-      glow.addColorStop(0, "rgba(54,231,255,0.36)");
-      glow.addColorStop(1, "rgba(54,231,255,0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, 960, 560);
-
-      ctx.strokeStyle = "rgba(54,231,255,0.7)";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(24, 24, 912, 512);
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 52px sans-serif";
-      ctx.fillText("RAR", 64, 112);
-
-      ctx.fillStyle = "#e7d7b8";
-      ctx.fillRect(64, 156, 86, 60);
-
-      ctx.fillStyle = "#36e7ff";
-      ctx.font = "bold 72px monospace";
-      ctx.fillText(acc.card, 64, 320);
-
-      ctx.fillStyle = "#d1c0cb";
-      ctx.font = "30px sans-serif";
-      ctx.fillText(acc.name || "RAR MEMBER", 64, 445);
-      ctx.fillText("VALID ACCESS", 700, 445);
-
-      const a = document.createElement("a");
-      a.download = acc.card + "_RAR.png";
-      a.href = canvas.toDataURL("image/png");
-      a.click();
-      toast("تم تحميل بطاقة RAR بصيغة PNG");
-    }
-
-    function togglePinEye() {
-      const inp = document.getElementById("login-pin");
-      inp.type = inp.type === "password" ? "text" : "password";
-    }
-
-    async function loginWithCard() {
-      const card = document.getElementById("login-card").value.trim().toUpperCase();
-      const pin = document.getElementById("login-pin").value.trim();
-      const raw = localStorage.getItem("rar_acc_" + card);
-      if (!raw) return setMsg("login-msg", "البطاقة غير مسجلة.");
+    async function doLogin() {
+      const card = document.getElementById("in-card").value.trim().toUpperCase();
+      const pin = document.getElementById("in-pin").value.trim();
+      const raw = localStorage.getItem("rar_" + card);
+      if (!raw) return (document.getElementById("msg-login").textContent = "البطاقة غير موجودة.");
       const acc = JSON.parse(raw);
-      if (acc.pinHash !== await sha256(`${card}:${pin}:rar-salt`)) return setMsg("login-msg", "كلمة المرور غير صحيحة.");
-
-      state.user = acc;
-      document.getElementById("session-info").textContent = `${acc.name} • ${acc.card} • ${(acc.tier || "brand").toUpperCase()}`;
-      document.getElementById("tier-select").value = acc.tier || "brand";
-      showScreen("store-screen");
-      backToGateway();
+      if (acc.pinHash !== await hashPin(pin, card)) return (document.getElementById("msg-login").textContent = "كلمة المرور غير صحيحة.");
+      closeSheet();
+      document.getElementById("msg-login").textContent = "";
     }
 
-    function recoverWhatsApp() {
-      const card = document.getElementById("login-card").value.trim().toUpperCase() || state.draft.card;
-      const msg = encodeURIComponent("طلب استعادة بطاقة RAR: " + card);
-      window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, "_blank");
+    function recoverWA() {
+      window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent("استعادة حساب RAR")}`, "_blank");
     }
-
-    function openGender(g) {
-      state.gender = g;
-      document.getElementById("gender-title").textContent = g === "men" ? "قسم الرجال" : "قسم النساء";
-      document.getElementById("gateway-view").classList.add("hidden");
-      document.getElementById("catalog-view").classList.remove("hidden");
-      state.activeItem = DATA[g][0];
-      renderCategories();
-      renderDetail();
-    }
-
-    function backToGateway() {
-      document.getElementById("catalog-view").classList.add("hidden");
-      document.getElementById("gateway-view").classList.remove("hidden");
-    }
-
-    function renderCategories() {
-      const q = document.getElementById("search-input").value.trim().toLowerCase();
-      const list = DATA[state.gender].filter(x => x.cat.toLowerCase().includes(q) || x.name.toLowerCase().includes(q));
-      const grid = document.getElementById("cat-grid");
-      grid.innerHTML = "";
-      list.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "cat-tile" + (state.activeItem.cat === item.cat ? " active" : "");
-        div.innerHTML = `<strong>${item.cat}</strong><div class="muted" style="margin-top:6px;">${item.price.toLocaleString()} SAR</div>`;
-        div.onclick = () => { state.activeItem = item; renderCategories(); renderDetail(); };
-        grid.appendChild(div);
-      });
-    }
-
-    function renderDetail() {
-      const item = state.activeItem;
-      const color = item.selectedColor || item.colors[0];
-      const size = item.selectedSize || item.sizes[0];
-      const half = Math.round(item.price * 0.5);
-
-      const vis = document.getElementById("detail-visual");
-      vis.style.background = color;
-      vis.textContent = item.cat;
-
-      document.getElementById("detail-name").textContent = item.name;
-      document.getElementById("detail-price").textContent = item.price.toLocaleString() + " SAR";
-      document.getElementById("detail-deposit").textContent = `دفعة مقدمة 50% (${half.toLocaleString()} SAR)`;
-      document.getElementById("detail-fabric").textContent = "نوع القماش: " + item.fabric;
-
-      const sizesEl = document.getElementById("detail-sizes");
-      sizesEl.innerHTML = "";
-      item.sizes.forEach(s => {
-        const b = document.createElement("button");
-        b.className = "size-btn" + (s === size ? " active" : "");
-        b.textContent = s;
-        b.onclick = () => { item.selectedSize = s; renderDetail(); };
-        sizesEl.appendChild(b);
-      });
-
-      const colorsEl = document.getElementById("detail-colors");
-      colorsEl.innerHTML = "";
-      item.colors.forEach(c => {
-        const b = document.createElement("button");
-        b.className = "swatch" + (c === color ? " active" : "");
-        b.style.background = c;
-        b.onclick = () => { item.selectedColor = c; renderDetail(); };
-        colorsEl.appendChild(b);
-      });
-    }
-
-    function toggleAdmin() {
-      const drawer = document.getElementById("admin-drawer");
-      if (drawer.classList.contains("open")) return drawer.classList.remove("open");
-      if (!state.adminUnlocked && prompt("رمز الإدارة:") !== ADMIN_PASSCODE) return toast("رمز الإدارة غير صحيح");
-      state.adminUnlocked = true;
-      drawer.classList.add("open");
-    }
-
-    function setTier(tier) {
-      if (!state.user) return;
-      state.user.tier = tier;
-      localStorage.setItem("rar_acc_" + state.user.card, JSON.stringify(state.user));
-      document.getElementById("session-info").textContent = `${state.user.name} • ${state.user.card} • ${tier.toUpperCase()}`;
-      toast("تم تحديث مستوى البطاقة إلى " + tier.toUpperCase());
-    }
-
-    function addSwatch() {
-      const col = document.getElementById("swatch-picker").value;
-      if (!state.activeItem.colors.includes(col)) state.activeItem.colors.push(col);
-      state.activeItem.selectedColor = col;
-      renderDetail();
-      toast("تمت إضافة اللون للقطعة");
-    }
-
-    function sendOrderWhatsApp() {
-      const u = state.user || { name: "ضيف", card: "-", tier: "brand" };
-      const item = state.activeItem;
-      const half = Math.round(item.price * 0.5);
-      const text = encodeURIComponent(
-        `طلب RAR\nالعضو: ${u.name} (${u.card})\nالقطعة: ${item.name}\nالمقاس: ${item.selectedSize || item.sizes[0]}\nاللون: ${item.selectedColor || item.colors[0]}\nالعربون 50%: ${half} SAR`
-      );
-      window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${text}`, "_blank");
-    }
-
-    function logout() {
-      state.user = null;
-      state.adminUnlocked = false;
-      document.getElementById("admin-drawer").classList.remove("open");
-      showScreen("auth-screen");
-      switchFlow("login");
-    }
-
-    function setMsg(id, txt) { document.getElementById(id).textContent = txt; }
-    runSplash();
   </script>
 </body>
 </html>
