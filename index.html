@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>RAR — Entry & Auth</title>
   <style>
     :root {
@@ -14,22 +14,27 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
       background: #0d0309;
       color: #f9f5f8;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    body {
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
     }
 
-    /* شاشة البداية (تظهر 2 ثانية دائماً عند فتح الصفحة، ويمكن تخطيها باللمس) */
+    /* Splash — 2s + tap to skip */
     #splash {
       position: fixed;
       inset: 0;
-      z-index: 120;
+      z-index: 200;
       background: #0d0309;
       display: flex;
       align-items: center;
@@ -44,7 +49,7 @@
     }
     .splash-box { text-align: center; padding: 24px; }
     .splash-brand {
-      font-size: clamp(44px, 11vw, 84px);
+      font-size: clamp(46px, 12vw, 88px);
       font-weight: 900;
       letter-spacing: 0.14em;
       color: #f9f5f8;
@@ -57,7 +62,7 @@
       letter-spacing: 0.08em;
     }
     .splash-bar {
-      width: 150px;
+      width: 160px;
       height: 3px;
       margin: 18px auto 0;
       border-radius: 999px;
@@ -107,31 +112,23 @@
       -webkit-user-drag: none;
     }
 
-    @media (max-width: 768px), (orientation: portrait) {
-      .stage-frame.active {
-        width: 100%;
-        max-width: 480px;
-      }
-      .stage-frame picture,
-      .stage-img {
-        width: 100%;
-        max-width: 100%;
-        max-height: calc(100dvh - 12px);
-      }
+    body.is-mobile .stage-frame.active {
+      width: 100%;
+      max-width: 480px;
+    }
+    body.is-mobile .stage-frame picture,
+    body.is-mobile .stage-img {
+      width: 100%;
+      max-width: 100%;
+      max-height: calc(100dvh - 12px);
     }
 
-    .layer {
-      position: absolute;
-      inset: 0;
-      z-index: 5;
-    }
+    .layer { position: absolute; inset: 0; z-index: 5; }
     .layer-mobile { display: none; }
     .layer-desktop { display: block; }
 
-    @media (max-width: 768px), (orientation: portrait) {
-      .layer-desktop { display: none; }
-      .layer-mobile { display: block; }
-    }
+    body.is-mobile .layer-desktop { display: none; }
+    body.is-mobile .layer-mobile { display: block; }
 
     .hotspot {
       position: absolute;
@@ -150,7 +147,7 @@
       position: fixed;
       top: 10px;
       left: 10px;
-      z-index: 95;
+      z-index: 150;
       gap: 6px;
       flex-wrap: wrap;
     }
@@ -171,7 +168,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      z-index: 85;
+      z-index: 140;
       background: rgba(9, 2, 7, 0.82);
       backdrop-filter: blur(6px);
       align-items: center;
@@ -226,347 +223,4 @@
       color: var(--gold);
       border-radius: 10px;
       padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
-    .otp-row {
-      display: grid;
-      grid-template-columns: repeat(4, 48px);
-      justify-content: center;
-      gap: 10px;
-      direction: ltr;
-      margin: 10px auto;
-    }
-    .otp-box {
-      width: 48px;
-      height: 52px;
-      padding: 0;
-      text-align: center;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 52px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(13, 4, 10, 0.95);
-      color: var(--cyan);
-      outline: none;
-      font-variant-numeric: tabular-nums;
-    }
-    .btn-cyan {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(90deg, #27d3f2, #7cf5ff);
-      color: #071217;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-    .btn-cyan:disabled { opacity: 0.55; cursor: not-allowed; }
-    .msg { color: var(--cyan); font-size: 12px; min-height: 18px; margin-top: 8px; }
-    .session-pill {
-      display: none;
-      position: fixed;
-      bottom: 12px;
-      right: 12px;
-      z-index: 70;
-      background: rgba(18, 6, 15, 0.92);
-      border: 1px solid rgba(217, 178, 95, 0.6);
-      color: var(--gold);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .session-pill.show { display: block; }
-  </style>
-</head>
-<body>
-  <div id="splash" onclick="hideSplash()" title="اضغط للتخطي">
-    <div class="splash-box">
-      <div class="splash-brand">RAR</div>
-      <div class="splash-sub">SHOP SMARTER • LIVE BETTER</div>
-      <div class="splash-bar"></div>
-    </div>
-  </div>
-
-  <div class="hud">
-    <button class="hud-btn" onclick="document.body.classList.toggle('debug-boxes')">حدود الأزرار</button>
-    <button class="hud-btn" onclick="toggleMode()">تبديل الشاشة</button>
-    <button class="hud-btn" onclick="replaySplash()">إعادة Splash</button>
-  </div>
-
-  <div id="session-pill" class="session-pill"></div>
-
-  <div class="stage-wrap">
-    <!-- الصفحة الرئيسية (تبدأ دائماً بعد الـ Splash) -->
-    <section id="frame-home" class="stage-frame active" data-mode="home">
-      <picture>
-        <source media="(max-width: 768px), (orientation: portrait)" srcset="./home_mobaile.jpg" />
-        <img class="stage-img" src="./auth_desktop.jpg" alt="RAR Home" />
-      </picture>
-
-      <div class="layer layer-desktop">
-        <button class="hotspot" style="left:2.8%;top:3.5%;width:4.5%;height:7%;" onclick="openSheet('login')" title="بحث"></button>
-        <button class="hotspot" style="left:7.2%;top:3.5%;width:4.5%;height:7%;" onclick="openSheet('login')" title="الحقيبة"></button>
-        <button class="hotspot" style="left:55.5%;top:4.2%;width:8%;height:6%;" onclick="switchMode('home')" title="الرئيسية"></button>
-        <button class="hotspot" style="left:48%;top:4.2%;width:7%;height:6%;" onclick="switchMode('auth')" title="جديدنا"></button>
-        <button class="hotspot" style="left:41%;top:4.2%;width:6.5%;height:6%;" onclick="switchMode('auth')" title="المتجر"></button>
-        <button class="hotspot" style="left:35%;top:4.2%;width:5.5%;height:6%;" onclick="recoverWA()" title="حولنا"></button>
-        <button class="hotspot" style="left:54.5%;top:69.5%;width:18.5%;height:9.5%;" onclick="switchMode('auth')" title="تسجيل الدخول"></button>
-        <button class="hotspot" style="left:35.2%;top:69.5%;width:18.2%;height:9.5%;" onclick="openSheet('register')" title="إنشاء الحساب"></button>
-        <button class="hotspot" style="left:79.5%;top:93.5%;width:15.5%;height:5.5%;" onclick="switchMode('home')" title="تسوقي بأمان"></button>
-        <button class="hotspot" style="left:62%;top:93.5%;width:14%;height:5.5%;" onclick="recoverWA()" title="شحن سريع"></button>
-        <button class="hotspot" style="left:46%;top:93.5%;width:12%;height:5.5%;" onclick="openSheet('login')" title="دفع آمن"></button>
-        <button class="hotspot" style="left:28.5%;top:93.5%;width:14%;height:5.5%;" onclick="recoverWA()" title="دعم متواصل"></button>
-        <button class="hotspot" style="left:7.5%;top:93.5%;width:18%;height:5.5%;" onclick="openSheet('register')" title="تجربة تسوق مميزة"></button>
-      </div>
-
-      <!-- في الموبايل: الرئيسية تعرض أزرار الانتقال للدخول والتسجيل فقط (بدون فتح الـ sheet تلقائياً) -->
-      <div class="layer layer-mobile">
-        <button class="hotspot" style="left:10%;top:72%;width:80%;height:10%;" onclick="switchMode('auth')" title="تسجيل الدخول"></button>
-        <button class="hotspot" style="left:10%;top:84%;width:80%;height:10%;" onclick="openSheet('register')" title="إنشاء الحساب"></button>
-      </div>
-    </section>
-
-    <!-- شاشة تسجيل الدخول -->
-    <section id="frame-auth" class="stage-frame" data-mode="auth">
-      <picture>
-        <source media="(max-width: 768px), (orientation: portrait)" srcset="./auth_mobaile.jpg" />
-        <img class="stage-img" src="./home_mobaile.jpg" alt="RAR Auth" />
-      </picture>
-
-      <div class="layer layer-mobile">
-        <button class="hotspot" style="left:11%;top:46.5%;width:78%;height:7.2%;" onclick="openSheet('login')" title="Email or Phone Number"></button>
-        <button class="hotspot" style="left:11%;top:55.5%;width:66%;height:7.2%;" onclick="openSheet('login')" title="Password"></button>
-        <button class="hotspot" style="left:77%;top:55.5%;width:12%;height:7.2%;" onclick="toggleEye()" title="إظهار كلمة المرور"></button>
-        <button class="hotspot" style="left:11.5%;top:64.5%;width:29%;height:4.2%;" onclick="openSheet('login')" title="Remember Me"></button>
-        <button class="hotspot" style="left:65.5%;top:64.5%;width:23.5%;height:4.2%;" onclick="recoverWA()" title="Forgot Password"></button>
-        <button class="hotspot" style="left:11%;top:71.2%;width:78%;height:7.8%;" onclick="openSheet('login')" title="Sign In"></button>
-        <button class="hotspot" style="left:11%;top:85.2%;width:78%;height:7.2%;" onclick="openSheet('register')" title="Continue with Google"></button>
-        <button class="hotspot" style="left:59.5%;top:93.5%;width:14.5%;height:4.2%;" onclick="openSheet('register')" title="Sign Up"></button>
-      </div>
-    </section>
-  </div>
-
-  <div id="sheet" class="sheet" onclick="if(event.target===this)closeSheet()">
-    <div class="sheet-card">
-      <div class="sheet-head">
-        <strong id="sheet-title">RAR</strong>
-        <button class="close-x" onclick="closeSheet()">✕</button>
-      </div>
-
-      <div id="view-login" class="view">
-        <div class="field"><label>رقم البطاقة أو الواتساب</label><input id="in-card" placeholder="RA48291 أو 2499..." /></div>
-        <div class="field"><label>كلمة المرور</label><input id="in-pin" type="password" placeholder="••••" /></div>
-        <button id="btn-login" class="btn-cyan" onclick="doLogin()">دخول</button>
-        <div id="msg-login" class="msg"></div>
-      </div>
-
-      <div id="view-register" class="view" style="display:none;">
-        <div class="field"><label>الاسم الكامل</label><input id="reg-name" placeholder="أحمد مجدي" /></div>
-        <div class="field"><label>رقم الواتساب (بالمفتاح الدولي)</label><input id="reg-phone" placeholder="2499..." /></div>
-        <div class="field"><label>كلمة المرور (4+)</label><input id="reg-pin" type="password" placeholder="••••" /></div>
-
-        <div class="row-actions">
-          <button id="btn-send-otp" class="btn-ghost" onclick="sendOtp()">إرسال OTP واتساب</button>
-          <span id="otp-timer" style="font-size:12px;color:#d5c5d0;"></span>
-        </div>
-
-        <div class="otp-row">
-          <input class="otp-box" maxlength="1" inputmode="numeric" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" />
-        </div>
-        <button id="btn-issue" class="btn-cyan" onclick="issueCard()">تحقق وإصدار بطاقة RAR</button>
-        <div id="msg-reg" class="msg"></div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_OTP_URL = "https://YOUR_PROJECT_REF.supabase.co/functions/v1/rar-otp";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const ADMIN_WA = "249902358502";
-
-    const isDebug = new URLSearchParams(location.search).get("debug") === "1";
-    let mode = "home";
-    let cooldown = 0;
-    let timerId = null;
-    let splashTimer = null;
-
-    if (isDebug) document.body.classList.add("show-hud", "debug-boxes");
-
-    function hideSplash() {
-      clearTimeout(splashTimer);
-      document.getElementById("splash").classList.add("hide");
-    }
-
-    function replaySplash() {
-      const el = document.getElementById("splash");
-      el.classList.remove("hide");
-      clearTimeout(splashTimer);
-      splashTimer = setTimeout(hideSplash, 2000);
-    }
-
-    // يبدأ دائماً على Splash (2 ثانية) ثم الرئيسية بدون فتح أي قائمة تلقائياً
-    closeSheet();
-    switchMode("home");
-    splashTimer = setTimeout(hideSplash, 2000);
-
-    function switchMode(next) {
-      mode = next;
-      document.getElementById("frame-home").classList.toggle("active", next === "home");
-      document.getElementById("frame-auth").classList.toggle("active", next === "auth");
-    }
-    function toggleMode() { switchMode(mode === "home" ? "auth" : "home"); }
-
-    function openSheet(name) {
-      document.getElementById("sheet-title").textContent = name === "login" ? "تسجيل الدخول" : "إنشاء حساب";
-      document.querySelectorAll(".view").forEach(v => v.style.display = "none");
-      document.getElementById("view-" + name).style.display = "block";
-      document.getElementById("sheet").classList.add("open");
-    }
-    function closeSheet() { document.getElementById("sheet").classList.remove("open"); }
-
-    function toggleEye() {
-      const el = document.getElementById("in-pin");
-      el.type = el.type === "password" ? "text" : "password";
-      openSheet("login");
-    }
-
-    const otpBoxes = Array.from(document.querySelectorAll(".otp-box"));
-    otpBoxes.forEach((box, idx) => {
-      box.addEventListener("input", () => {
-        box.value = box.value.replace(/\D/g, "").slice(0, 1);
-        if (box.value && otpBoxes[idx + 1]) otpBoxes[idx + 1].focus();
-      });
-      box.addEventListener("keydown", (e) => {
-        if (e.key === "Backspace" && !box.value && otpBoxes[idx - 1]) otpBoxes[idx - 1].focus();
-      });
-      box.addEventListener("paste", (e) => {
-        const text = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, 4);
-        if (!text) return;
-        e.preventDefault();
-        text.split("").forEach((ch, i) => { if (otpBoxes[i]) otpBoxes[i].value = ch; });
-        otpBoxes[Math.min(text.length, 3)].focus();
-      });
-    });
-
-    function startCooldown(sec = 60) {
-      cooldown = sec;
-      const btn = document.getElementById("btn-send-otp");
-      const label = document.getElementById("otp-timer");
-      btn.disabled = true;
-      clearInterval(timerId);
-      const tick = () => {
-        if (cooldown <= 0) {
-          btn.disabled = false;
-          label.textContent = "";
-          clearInterval(timerId);
-          return;
-        }
-        label.textContent = `إعادة الإرسال بعد ${cooldown}ث`;
-        cooldown -= 1;
-      };
-      tick();
-      timerId = setInterval(tick, 1000);
-    }
-
-    async function callOtpApi(payload) {
-      const res = await fetch(SUPABASE_OTP_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "تعذر إتمام الطلب.");
-      return data;
-    }
-
-    async function sendOtp() {
-      const phone = document.getElementById("reg-phone").value.trim();
-      const msg = document.getElementById("msg-reg");
-      if (phone.length < 9) return (msg.textContent = "أدخل رقم الواتساب بالمفتاح الدولي.");
-      msg.textContent = "جاري إرسال رمز OTP...";
-      try {
-        await callOtpApi({ action: "send_otp", phone, purpose: "register" });
-        msg.textContent = "تم إرسال الرمز إلى واتساب (صالح 5 دقائق).";
-        startCooldown(60);
-      } catch (e) {
-        msg.textContent = e.message;
-      }
-    }
-
-    async function issueCard() {
-      const name = document.getElementById("reg-name").value.trim();
-      const phone = document.getElementById("reg-phone").value.trim();
-      const pin = document.getElementById("reg-pin").value.trim();
-      const otp = otpBoxes.map(b => b.value).join("");
-      const msg = document.getElementById("msg-reg");
-      const btn = document.getElementById("btn-issue");
-      if (!name || !phone || pin.length < 4 || otp.length < 4) {
-        return (msg.textContent = "أكمل البيانات ورمز OTP المكون من 4 أرقام.");
-      }
-      btn.disabled = true;
-      msg.textContent = "جاري التحقق وإصدار البطاقة...";
-      try {
-        const data = await callOtpApi({ action: "register_verify", name, phone, pin, otp });
-        document.getElementById("in-card").value = data.card_code;
-        msg.textContent = `تم إصدار البطاقة: ${data.card_code}`;
-        setSession(data.card_code, data.full_name);
-      } catch (e) {
-        msg.textContent = e.message;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function doLogin() {
-      const identifier = document.getElementById("in-card").value.trim();
-      const pin = document.getElementById("in-pin").value.trim();
-      const msg = document.getElementById("msg-login");
-      const btn = document.getElementById("btn-login");
-      if (!identifier || !pin) return (msg.textContent = "أدخل رقم البطاقة أو الواتساب وكلمة المرور.");
-      btn.disabled = true;
-      msg.textContent = "جاري التحقق...";
-      try {
-        const data = await callOtpApi({ action: "login", identifier, pin });
-        setSession(data.card_code, data.full_name);
-        msg.textContent = "";
-        closeSheet();
-      } catch (e) {
-        msg.textContent = e.message;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function setSession(cardCode, fullName) {
-      sessionStorage.setItem("rar_session", JSON.stringify({ cardCode, fullName }));
-      const pill = document.getElementById("session-pill");
-      pill.textContent = `RAR • ${cardCode}`;
-      pill.classList.add("show");
-    }
-
-    function recoverWA() {
-      window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent("استعادة حساب RAR")}`, "_blank");
-    }
-
-    (() => {
-      try {
-        const s = JSON.parse(sessionStorage.getItem("rar_session") || "null");
-        if (s?.cardCode) setSession(s.cardCode, s.fullName);
-      } catch (_) {}
-    })();
-  </script>
-</body>
-</html>
+      font
