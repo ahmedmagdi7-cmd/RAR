@@ -3,711 +3,1864 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>RAR — Entry & Auth</title>
+  <title>RAR — الأناقة خارج حدود الزمن</title>
   <style>
     :root {
-      --cyan: #36e7ff;
-      --gold: #d9b25f;
-      --glass: rgba(18, 6, 15, 0.97);
-      --border: rgba(54, 231, 255, 0.55);
+      --bg-dark: #12030B;
+      --bg-mid: #2E081B;
+      --accent-1: #48CAE4;
+      --accent-2: #6FFFE9;
+      --text-main: #F9F3F6;
+      --text-muted: #CBB7C2;
+      --glass-bg: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-strong: rgba(18, 3, 11, 0.78);
+      --danger: #FF6B8A;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow-glow: 0 0 28px rgba(72, 202, 228, 0.28);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       width: 100%;
-      height: 100%;
-      min-height: 100dvh;
-      background: #0d0309;
-      color: #f9f5f8;
+      min-height: 100%;
+      background: #0B0207;
+      color: var(--text-main);
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      overflow: hidden;
+      direction: rtl;
+      overflow-x: hidden;
     }
 
-    /* Splash — 2s + tap to skip */
-    #splash {
-      position: fixed;
-      inset: 0;
-      z-index: 500;
-      background: #0d0309;
+    body {
       display: flex;
-      align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: opacity 0.25s ease;
+      align-items: flex-start;
+      background: radial-gradient(circle at top center, #2E081B 0%, #12030B 52%, #080105 100%);
+    }
+
+    /* حاوية التطبيق المتجاوبة للجوال */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      background: linear-gradient(165deg, var(--bg-dark) 0%, var(--bg-mid) 50%, var(--bg-dark) 100%);
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+    }
+
+    /* طبقات الخلفية والزخرفة لا تبتلع الضغطات أبداً */
+    .bg-silk-layer,
+    .bg-glow-layer,
+    .app-shell::before,
+    .app-shell::after {
+      pointer-events: none !important;
+      user-select: none;
+    }
+
+    .bg-silk-layer {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      z-index: 0;
       overflow: hidden;
     }
-    #splash.fading { opacity: 0; pointer-events: none; }
-    #splash.done { display: none; pointer-events: none; }
 
-    .splash-bg {
-      position: absolute;
-      inset: 0;
+    .bg-silk-layer img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.35;
-      pointer-events: none;
+      opacity: 0.28;
+      display: block;
     }
-    .splash-box {
+
+    .bg-glow-layer {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 80% 15%, rgba(72, 202, 228, 0.16), transparent 42%),
+        radial-gradient(circle at 15% 80%, rgba(111, 255, 233, 0.12), transparent 40%),
+        linear-gradient(180deg, rgba(18, 3, 11, 0.4) 0%, rgba(18, 3, 11, 0.72) 100%);
+    }
+
+    .screens-host {
       position: relative;
       z-index: 2;
-      text-align: center;
-      padding: 24px;
-    }
-    .splash-brand {
-      font-size: clamp(46px, 12vw, 88px);
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      color: #f9f5f8;
-      text-shadow: 0 0 28px rgba(54, 231, 255, 0.45);
-    }
-    .splash-sub {
-      margin-top: 8px;
-      font-size: 13px;
-      color: var(--gold);
-      letter-spacing: 0.08em;
-    }
-    .splash-bar {
-      width: 160px;
-      height: 3px;
-      margin: 18px auto 0;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-    }
-    .splash-bar::after {
-      content: "";
-      display: block;
       width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold), var(--cyan));
-      transform: translateX(100%);
-      animation: splashFill 2s linear forwards;
+      min-height: 100dvh;
     }
-    @keyframes splashFill { to { transform: translateX(0); } }
 
-    .stage-wrap {
-      position: relative;
-      width: 100vw;
-      height: 100dvh;
+    /* الشاشات المستقلة */
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: 100dvh;
+      padding: 16px 16px 96px;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .screen.is-active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* شاشة البداية (Splash Screen) */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #2E081B 0%, #12030B 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #splash-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .splash-logo-wrap {
+      width: 96px;
+      height: 96px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px;
-      z-index: 1;
+      border-radius: 26px;
+      background: var(--glass-bg);
+      border: 1px solid rgba(72, 202, 228, 0.4);
+      box-shadow: var(--shadow-glow);
     }
 
-    .stage-frame {
-      position: relative;
-      display: none;
-      width: 100%;
-      height: 100%;
-      max-width: 1366px;
-      max-height: calc(100dvh - 12px);
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
-    }
-    .stage-frame.active { display: block; }
-    body.is-mobile .stage-frame.active { max-width: 480px; }
-
-    .stage-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      user-select: none;
-      -webkit-user-drag: none;
-      z-index: 1;
-      pointer-events: none;
+    .splash-wordmark {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent-1));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.1;
     }
 
-    .layer {
-      position: absolute;
-      inset: 0;
-      z-index: 20;
-      display: none;
-      pointer-events: none;
-    }
-    .layer.active-layer {
-      display: block;
-      pointer-events: none;
-    }
-
-    .hotspot {
-      position: absolute;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      pointer-events: auto;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-    body.debug-boxes .hotspot {
-      background: rgba(54, 231, 255, 0.22);
-      outline: 1px dashed var(--cyan);
-    }
-
-    .hud {
-      display: none;
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      z-index: 300;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    body.show-hud .hud { display: flex; }
-
-    .hud-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(16, 5, 13, 0.92);
-      color: var(--cyan);
+    .splash-slogan {
+      margin-top: 8px;
       font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
     }
 
-    .sheet {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 400;
-      background: rgba(9, 2, 7, 0.84);
-      backdrop-filter: blur(6px);
-      align-items: center;
-      justify-content: center;
+    .splash-loader {
+      position: absolute;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      text-align: center;
+    }
+
+    .loader-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      animation: splashBar 2s linear forwards;
+    }
+
+    @keyframes splashBar {
+      to { width: 100%; }
+    }
+
+    .splash-status {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* البطاقات الزجاجية والأزرار */
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--radius-lg);
       padding: 16px;
     }
-    .sheet.open { display: flex; }
 
-    .sheet-card {
+    .btn {
       width: 100%;
-      max-width: 410px;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
-    }
-    .sheet-head {
-      display: flex;
-      justify-content: space-between;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      color: #0B191E;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--accent-2);
+      border: 1.5px solid var(--accent-1);
+    }
+
+    .btn-ghost {
+      background: var(--glass-bg);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      color: #0B191E;
+      font-size: 11px;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge-dot.has-items { display: flex; }
+
+    svg.icon {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
       margin-bottom: 14px;
     }
-    .sheet-tabs { display: flex; gap: 6px; }
-    .tab-btn {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(12, 4, 10, 0.85);
-      color: #d5c5d0;
+
+    .top-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .top-nav-links::-webkit-scrollbar { display: none; }
+
+    .nav-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
       font-size: 12px;
       font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 10px;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .tab-btn.active {
-      background: rgba(54, 231, 255, 0.16);
-      color: var(--cyan);
-      border-color: var(--cyan);
-    }
-    .close-x {
-      background: none;
-      border: 1px solid rgba(255,255,255,0.25);
-      color: #fff;
-      border-radius: 999px;
-      width: 32px;
-      height: 32px;
-      cursor: pointer;
-      font-size: 14px;
+    .nav-link-btn.is-current,
+    .nav-link-btn:active {
+      color: var(--accent-2);
+      background: rgba(72, 202, 228, 0.12);
     }
 
-    .field { margin-bottom: 11px; }
-    .field label { display: block; font-size: 12px; color: #d5c5d0; margin-bottom: 5px; }
-    .field input {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.22);
-      background: rgba(12, 4, 10, 0.94);
-      color: #fff;
-      outline: none;
-      font-size: 14px;
-    }
-    .field input:focus { border-color: var(--cyan); }
-
-    .row-actions {
+    .top-actions {
       display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* الشاشة الرئيسية */
+    .brand-hero-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0 12px;
+    }
+
+    .logo-slot {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(72, 202, 228, 0.1);
+      border: 1px solid rgba(72, 202, 228, 0.35);
+    }
+    .logo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .brand-title-text {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      background: linear-gradient(90deg, #FFFFFF, var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-visual {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      margin-bottom: 16px;
+      background: radial-gradient(circle at 50% 35%, rgba(72, 202, 228, 0.2), rgba(18, 3, 11, 0.95));
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .img-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       gap: 8px;
+      color: var(--accent-2);
+      background:
+        radial-gradient(circle at 30% 20%, rgba(72, 202, 228, 0.22), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.08), transparent 45%),
+        linear-gradient(145deg, #2E081B 0%, #12030B 100%);
+      text-align: center;
+      padding: 14px;
+    }
+
+    .img-fallback span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .hero-headline {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.45;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .hero-desc {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .hero-cta-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    /* شريط المميزات السفلي */
+    .features-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 12px 8px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      backdrop-filter: blur(12px);
+      text-align: center;
+      margin-top: auto;
+    }
+
+    .feature-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--accent-2);
+    }
+
+    .feature-item svg.icon { width: 17px; height: 17px; }
+
+    .feature-item span {
+      font-size: 9.5px;
+      line-height: 1.3;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* الحقول والنماذج */
+    .screen-header {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 8px 0 4px;
+      margin-bottom: 16px;
     }
-    .btn-ghost {
-      background: transparent;
-      border: 1px solid rgba(217, 178, 95, 0.6);
-      color: var(--gold);
-      border-radius: 10px;
-      padding: 8px 12px;
+
+    .screen-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .step-node {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1.5px solid var(--glass-border);
+      color: var(--text-muted);
+      background: var(--glass-bg);
+    }
+
+    .step-node.is-current,
+    .step-node.is-done {
+      border-color: var(--accent-1);
+      color: #0B191E;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      box-shadow: var(--shadow-glow);
+    }
+
+    .step-line {
+      width: 36px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .step-panel { display: none; }
+    .step-panel.is-current { display: block; }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
       font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
+      color: var(--text-muted);
+      margin-bottom: 6px;
     }
-    .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .otp-row {
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap .input-lead {
+      position: absolute;
+      right: 12px;
+      color: var(--accent-1);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .input-wrap .input-trail-btn {
+      position: absolute;
+      left: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 13px 40px 13px 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: rgba(12, 2, 8, 0.65);
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px rgba(72, 202, 228, 0.16);
+    }
+
+    .otp-grid {
       display: grid;
-      grid-template-columns: repeat(4, 48px);
+      grid-template-columns: repeat(4, 56px);
       justify-content: center;
       gap: 10px;
       direction: ltr;
-      margin: 12px auto;
+      margin: 16px 0;
     }
-    .otp-box {
-      width: 48px;
-      height: 52px;
-      padding: 0;
+
+    .otp-digit {
+      width: 56px;
+      height: 60px;
+      border-radius: 14px;
+      border: 1.5px solid var(--glass-border);
+      background: rgba(12, 2, 8, 0.72);
+      color: var(--accent-2);
+      font-size: 24px;
+      font-weight: 900;
       text-align: center;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 52px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(13, 4, 10, 0.95);
-      color: var(--cyan);
       outline: none;
-      font-variant-numeric: tabular-nums;
     }
 
-    .btn-cyan {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(90deg, #27d3f2, #7cf5ff);
-      color: #071217;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      margin-top: 6px;
+    .otp-digit:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px rgba(72, 202, 228, 0.18);
     }
-    .btn-cyan:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .msg { color: var(--cyan); font-size: 12px; min-height: 18px; margin-top: 8px; }
-
-    .session-pill {
-      display: none;
-      position: fixed;
-      bottom: 12px;
-      right: 12px;
-      z-index: 250;
-      background: rgba(18, 6, 15, 0.94);
-      border: 1px solid rgba(217, 178, 95, 0.65);
-      color: var(--gold);
-      padding: 7px 12px;
-      border-radius: 999px;
+    .form-msg {
+      min-height: 20px;
       font-size: 12px;
       font-weight: 700;
+      color: var(--danger);
+      margin: 8px 0 10px;
+      text-align: center;
     }
-    .session-pill.show { display: block; }
+
+    .form-msg.is-ok { color: var(--accent-2); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-1);
+    }
+
+    /* البطاقة الرقمية */
+    .member-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.586 / 1;
+      border-radius: 22px;
+      padding: 20px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #3D0A24 0%, #16030D 48%, #0E3442 100%);
+      border: 1px solid rgba(111, 255, 233, 0.45);
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.65), 0 0 30px rgba(72, 202, 228, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .member-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.12) 48%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .card-top,
+    .card-mid,
+    .card-bot {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-brand-mark {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: #FFFFFF;
+    }
+
+    .card-badge-valid {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(111, 255, 233, 0.16);
+      border: 1px solid var(--accent-2);
+      color: var(--accent-2);
+    }
+
+    .card-number-display {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: var(--accent-2);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .card-label-small {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .card-holder-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-top: 2px;
+    }
+
+    /* الأقسام والمنتجات */
+    .dept-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .dept-card {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      cursor: pointer;
+      text-align: right;
+      padding: 0;
+    }
+
+    .dept-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .dept-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(18, 3, 11, 0.18) 0%, rgba(18, 3, 11, 0.85) 75%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px;
+      pointer-events: none;
+    }
+
+    .dept-overlay h3 {
+      font-size: 20px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .dept-overlay p {
+      font-size: 12px;
+      color: var(--accent-2);
+      margin-top: 4px;
+    }
+
+    .cat-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .cat-chip {
+      padding: 16px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-chip:active { border-color: var(--accent-1); }
+
+    .cat-chip span.sub {
+      font-size: 11px;
+      color: var(--accent-2);
+      font-weight: 600;
+    }
+
+    /* تفاصيل المنتج */
+    .product-gallery {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      margin-bottom: 12px;
+    }
+
+    .product-gallery img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-actions {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .gallery-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .dot-btn {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .dot-btn.is-active {
+      width: 22px;
+      border-radius: 999px;
+      background: var(--accent-1);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .price-tag {
+      font-size: 22px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .deposit-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(72, 202, 228, 0.14);
+      border: 1px solid var(--accent-1);
+      color: var(--accent-2);
+    }
+
+    .options-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0 14px;
+    }
+
+    .size-btn {
+      min-width: 48px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-main);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .size-btn.is-selected {
+      border-color: var(--accent-1);
+      background: rgba(72, 202, 228, 0.18);
+      color: var(--accent-2);
+    }
+
+    .color-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+    }
+
+    .color-btn.is-selected {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(72, 202, 228, 0.35);
+    }
+
+    /* شريط التنقل السفلي الثابت */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      z-index: 50;
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+      background: var(--glass-strong);
+      border-top: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .bottom-nav.is-visible { display: grid; }
+
+    .bnav-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .bnav-btn.is-current { color: var(--accent-2); }
+
+    /* إشعار عائم Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 9000;
+      max-width: 390px;
+      width: calc(100% - 32px);
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(14, 34, 42, 0.96);
+      border: 1px solid var(--accent-1);
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sr-canvas {
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <div id="splash" onclick="hideSplash()" title="اضغط للتخطي">
-    <img class="splash-bg" src="./splash.jpg" alt="RAR Splash" />
-    <div class="splash-box">
-      <div class="splash-brand">RAR</div>
-      <div class="splash-sub">SHOP SMARTER • LIVE BETTER</div>
-      <div class="splash-bar"></div>
-    </div>
-  </div>
+  <div class="app-shell">
+    <!-- خلفية حريرية + توهج (بدون اعتراض الضغطات) -->
+    <div class="bg-silk-layer" id="bg-silk-slot"></div>
+    <div class="bg-glow-layer"></div>
 
-  <div class="hud">
-    <button type="button" class="hud-btn" onclick="document.body.classList.toggle('debug-boxes')">حدود الأزرار</button>
-    <button type="button" class="hud-btn" onclick="toggleMode()">تبديل الشاشة</button>
-    <button type="button" class="hud-btn" onclick="openSheet('login')">نافذة الدخول</button>
-    <button type="button" class="hud-btn" onclick="replaySplash()">إعادة Splash</button>
-  </div>
-
-  <div id="session-pill" class="session-pill"></div>
-
-  <div class="stage-wrap">
-    <!-- الرئيسية (Home) -->
-    <section id="frame-home" class="stage-frame active" data-mode="home">
-      <img class="stage-img" data-desktop="./home_desktop.jpg" data-mobile="./home_mobaile.jpg" alt="RAR Home" />
-
-      <div class="layer layer-desktop">
-        <button type="button" class="hotspot" style="left:2.8%;top:3.2%;width:4.5%;height:7.5%;" onclick="openSheet('login')" title="بحث"></button>
-        <button type="button" class="hotspot" style="left:7.5%;top:3.2%;width:4.5%;height:7.5%;" onclick="openSheet('login')" title="الحقيبة"></button>
-        <button type="button" class="hotspot" style="left:55.5%;top:3.8%;width:8.5%;height:6.5%;" onclick="switchMode('home')" title="الرئيسية"></button>
-        <button type="button" class="hotspot" style="left:48%;top:3.8%;width:7%;height:6.5%;" onclick="switchMode('auth')" title="جديدنا"></button>
-        <button type="button" class="hotspot" style="left:41%;top:3.8%;width:6.5%;height:6.5%;" onclick="switchMode('auth')" title="المتجر"></button>
-        <button type="button" class="hotspot" style="left:34.8%;top:3.8%;width:5.8%;height:6.5%;" onclick="recoverWA()" title="حولنا"></button>
-        <button type="button" class="hotspot" style="left:54.5%;top:69.5%;width:18.5%;height:9.5%;" onclick="openAuthSheet('login')" title="تسجيل الدخول"></button>
-        <button type="button" class="hotspot" style="left:35.2%;top:69.5%;width:18.2%;height:9.5%;" onclick="openAuthSheet('register')" title="إنشاء الحساب"></button>
-        <button type="button" class="hotspot" style="left:79.5%;top:93.5%;width:15.5%;height:5.5%;" onclick="switchMode('home')" title="تسوقي بأمان"></button>
-        <button type="button" class="hotspot" style="left:62%;top:93.5%;width:14%;height:5.5%;" onclick="recoverWA()" title="شحن سريع"></button>
-        <button type="button" class="hotspot" style="left:46%;top:93.5%;width:12%;height:5.5%;" onclick="openSheet('login')" title="دفع آمن"></button>
-        <button type="button" class="hotspot" style="left:28.5%;top:93.5%;width:14%;height:5.5%;" onclick="recoverWA()" title="دعم متواصل"></button>
-        <button type="button" class="hotspot" style="left:7.5%;top:93.5%;width:18%;height:5.5%;" onclick="openSheet('register')" title="تجربة تسوق مميزة"></button>
-      </div>
-
-      <div class="layer layer-mobile">
-        <button type="button" class="hotspot" style="left:6%;top:3.5%;width:12%;height:7.5%;" onclick="openSheet('login')" title="بحث"></button>
-        <button type="button" class="hotspot" style="left:18%;top:3.5%;width:12%;height:7.5%;" onclick="openSheet('login')" title="الحقيبة"></button>
-        <button type="button" class="hotspot" style="left:70%;top:3.5%;width:11%;height:7.5%;" onclick="recoverWA()" title="المزيد"></button>
-        <button type="button" class="hotspot" style="left:82%;top:3.5%;width:12%;height:7.5%;" onclick="openAuthSheet('login')" title="الحساب"></button>
-        <button type="button" class="hotspot" style="left:6%;top:74.5%;width:88%;height:9.5%;" onclick="openAuthSheet('login')" title="تسجيل الدخول"></button>
-        <button type="button" class="hotspot" style="left:6%;top:85.5%;width:88%;height:7.8%;" onclick="openAuthSheet('register')" title="إنشاء الحساب"></button>
-      </div>
-    </section>
-
-    <!-- الدخول (Auth) -->
-    <section id="frame-auth" class="stage-frame" data-mode="auth">
-      <img class="stage-img" data-desktop="./auth_desktop.jpg" data-mobile="./auth_mobaile.jpg" alt="RAR Auth" />
-
-      <div class="layer layer-desktop">
-        <button type="button" class="hotspot" style="left:3%;top:3%;width:14%;height:7%;" onclick="switchMode('home')" title="الرئيسية"></button>
-        <button type="button" class="hotspot" style="left:37%;top:45.5%;width:26%;height:6.5%;" onclick="openSheet('login')" title="Email or Phone"></button>
-        <button type="button" class="hotspot" style="left:37%;top:53.5%;width:22%;height:6.5%;" onclick="openSheet('login')" title="Password"></button>
-        <button type="button" class="hotspot" style="left:59%;top:53.5%;width:4.5%;height:6.5%;" onclick="toggleEye()" title="إظهار كلمة المرور"></button>
-        <button type="button" class="hotspot" style="left:55%;top:60.5%;width:8.5%;height:4%;" onclick="recoverWA()" title="Forgot Password"></button>
-        <button type="button" class="hotspot" style="left:37%;top:65.5%;width:26%;height:6.8%;" onclick="openSheet('login')" title="Sign In"></button>
-        <button type="button" class="hotspot" style="left:37%;top:77.5%;width:26%;height:6.2%;" onclick="openSheet('register')" title="Continue with Google"></button>
-        <button type="button" class="hotspot" style="left:53.5%;top:85.2%;width:5.5%;height:4%;" onclick="openSheet('register')" title="Sign Up"></button>
-      </div>
-
-      <div class="layer layer-mobile">
-        <button type="button" class="hotspot" style="left:4%;top:2.5%;width:18%;height:6%;" onclick="switchMode('home')" title="رجوع"></button>
-        <button type="button" class="hotspot" style="left:11%;top:45.8%;width:78%;height:6.8%;" onclick="openSheet('login')" title="Email or Phone Number"></button>
-        <button type="button" class="hotspot" style="left:11%;top:54%;width:66%;height:6.8%;" onclick="openSheet('login')" title="Password"></button>
-        <button type="button" class="hotspot" style="left:77%;top:54%;width:12%;height:6.8%;" onclick="toggleEye()" title="إظهار كلمة المرور"></button>
-        <button type="button" class="hotspot" style="left:65.5%;top:62.2%;width:23.5%;height:4%;" onclick="recoverWA()" title="Forgot Password"></button>
-        <button type="button" class="hotspot" style="left:11%;top:67.8%;width:78%;height:7.2%;" onclick="openSheet('login')" title="Sign In"></button>
-        <button type="button" class="hotspot" style="left:11%;top:80.5%;width:78%;height:6.8%;" onclick="openSheet('register')" title="Continue with Google"></button>
-        <button type="button" class="hotspot" style="left:59.5%;top:88.2%;width:15%;height:4%;" onclick="openSheet('register')" title="Sign Up"></button>
-      </div>
-    </section>
-  </div>
-
-  <div id="sheet" class="sheet" onclick="if(event.target===this)closeSheet()">
-    <div class="sheet-card">
-      <div class="sheet-head">
-        <div class="sheet-tabs">
-          <button id="tab-login" type="button" class="tab-btn active" onclick="openSheet('login')">دخول</button>
-          <button id="tab-register" type="button" class="tab-btn" onclick="openSheet('register')">إنشاء حساب</button>
-        </div>
-        <button type="button" class="close-x" onclick="closeSheet()">✕</button>
-      </div>
-
-      <div id="view-login" class="view">
-        <div class="field"><label>رقم البطاقة أو الواتساب</label><input id="in-card" placeholder="RA48291 أو 2499..." /></div>
-        <div class="field"><label>كلمة المرور</label><input id="in-pin" type="password" placeholder="••••" /></div>
-        <button id="btn-login" type="button" class="btn-cyan" onclick="doLogin()">دخول</button>
-        <div id="msg-login" class="msg"></div>
-      </div>
-
-      <div id="view-register" class="view" style="display:none;">
-        <div class="field"><label>الاسم الكامل</label><input id="reg-name" placeholder="أحمد مجدي" /></div>
-        <div class="field"><label>رقم الواتساب (بالمفتاح الدولي)</label><input id="reg-phone" placeholder="2499..." /></div>
-        <div class="field"><label>كلمة المرور (4+)</label><input id="reg-pin" type="password" placeholder="••••" /></div>
-
-        <div class="row-actions">
-          <button id="btn-send-otp" type="button" class="btn-ghost" onclick="sendOtp()">إرسال OTP واتساب</button>
-          <span id="otp-timer" style="font-size:12px;color:#d5c5d0;"></span>
-        </div>
-
-        <div class="otp-row">
-          <input class="otp-box" maxlength="1" inputmode="numeric" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" />
-          <input class="otp-box" maxlength="1" inputmode="numeric" />
-        </div>
-        <button id="btn-issue" type="button" class="btn-cyan" onclick="issueCard()">تحقق وإصدار بطاقة RAR</button>
-        <div id="msg-reg" class="msg"></div>
+    <!-- شاشة البداية -->
+    <div id="splash-screen" role="status" aria-live="polite">
+      <div class="splash-logo-wrap" id="splash-logo-slot"></div>
+      <div class="splash-wordmark">RAR</div>
+      <div class="splash-slogan">SHOP SMARTER • LIVE BETTER</div>
+      <div class="splash-loader">
+        <div class="loader-track"><div class="loader-fill"></div></div>
+        <div class="splash-status">جاري التحميل... Loading luxury experience...</div>
       </div>
     </div>
+
+    <!-- إشعار Toast -->
+    <div id="toast" class="toast" role="alert"></div>
+
+    <!-- كانفاس مخفي لتوليد بطاقة PNG -->
+    <canvas id="card-canvas" class="sr-canvas" width="952" height="600"></canvas>
+
+    <main class="screens-host">
+      <!-- 1. الشاشة الرئيسية -->
+      <section id="screen-home" class="screen is-active">
+        <header class="top-bar">
+          <nav class="top-nav-links" aria-label="التنقل الرئيسي">
+            <button type="button" class="nav-link-btn is-current" data-go="screen-home">الرئيسية</button>
+            <button type="button" class="nav-link-btn" data-go="screen-product">جديدنا</button>
+            <button type="button" class="nav-link-btn" data-go="screen-departments">المتجر</button>
+            <button type="button" class="nav-link-btn" data-action="show-about">حولنا</button>
+          </nav>
+          <div class="top-actions">
+            <button type="button" class="icon-btn" data-go="screen-men" aria-label="بحث">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            </button>
+            <button type="button" class="icon-btn" data-action="open-cart" aria-label="الحقيبة">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+              <span class="badge-dot js-cart-badge">0</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="brand-hero-logo">
+          <div class="logo-slot" id="home-logo-slot"></div>
+          <div class="brand-title-text">RAR</div>
+        </div>
+
+        <div class="hero-visual" id="hero-models-slot"></div>
+
+        <h1 class="hero-headline">الأناقة خارج حدود الزمن، حيث تلتقي الذرة بالفخامة</h1>
+        <p class="hero-desc">متاحة تصنع بعناية لعصر حديث.. لتعرف الأناقة والرقي</p>
+
+        <div class="hero-cta-group">
+          <button type="button" class="btn btn-primary" data-go="screen-login">تسجيل الدخول</button>
+          <button type="button" class="btn btn-outline" data-go="screen-register">إنشاء الحساب</button>
+        </div>
+
+        <div class="features-strip" aria-label="مميزات RAR">
+          <div class="feature-item">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg>
+            <span>تسوق بأمان</span>
+          </div>
+          <div class="feature-item">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+            <span>شحن سريع</span>
+          </div>
+          <div class="feature-item">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+            <span>دفع آمن</span>
+          </div>
+          <div class="feature-item">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1"/><rect x="17" y="13" width="4" height="6" rx="1"/></svg>
+            <span>دعم متواصل</span>
+          </div>
+          <div class="feature-item">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.6-.8L12 3z"/></svg>
+            <span>تجربة تسوق مميزة</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. إنشاء الحساب (3 خطوات) -->
+      <section id="screen-register" class="screen">
+        <div class="screen-header">
+          <button type="button" class="icon-btn" data-go="screen-home" aria-label="رجوع">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <h2 class="screen-title">إنشاء الحساب</h2>
+          <div style="width:40px"></div>
+        </div>
+
+        <div class="stepper" aria-label="خطوات التسجيل">
+          <div class="step-node is-current" id="step-node-1">1</div>
+          <div class="step-line"></div>
+          <div class="step-node" id="step-node-2">2</div>
+          <div class="step-line"></div>
+          <div class="step-node" id="step-node-3">3</div>
+        </div>
+
+        <form id="register-form" class="glass-card" novalidate>
+          <!-- الخطوة 1 -->
+          <div class="step-panel is-current" id="reg-step-1">
+            <div class="field">
+              <label for="reg-name">الاسم الكامل</label>
+              <div class="input-wrap">
+                <span class="input-lead"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
+                <input id="reg-name" class="text-input" type="text" placeholder="مثال: أحمد مجدي" autocomplete="name" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="reg-phone">رقم الواتساب</label>
+              <div class="input-wrap">
+                <span class="input-lead"><svg class="icon" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L4 20l1-4.2A8.5 8.5 0 1 1 21 11.5z"/></svg></span>
+                <input id="reg-phone" class="text-input" type="tel" placeholder="2499XXXXXXXX" inputmode="tel" />
+              </div>
+            </div>
+            <div class="form-msg" id="reg-msg-1"></div>
+            <button type="button" class="btn btn-primary" data-action="reg-next-1">متابعة لرمز التحقق</button>
+          </div>
+
+          <!-- الخطوة 2 -->
+          <div class="step-panel" id="reg-step-2">
+            <p style="font-size:13px;color:var(--text-muted);text-align:center;">
+              أدخل رمز التحقق المكون من 4 أرقام<br />
+              <span style="color:var(--accent-2);font-weight:800;">مثال تجريبي: 4 8 2 9</span>
+            </p>
+            <div class="otp-grid" id="otp-grid">
+              <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="الرقم الأول" />
+              <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="الرقم الثاني" />
+              <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="الرقم الثالث" />
+              <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="الرقم الرابع" />
+            </div>
+            <div class="form-msg" id="reg-msg-2"></div>
+            <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
+              <button type="button" class="btn btn-ghost" data-action="reg-back-1">رجوع</button>
+              <button type="button" class="btn btn-primary" data-action="reg-next-2">تحقق ومتابعة</button>
+            </div>
+          </div>
+
+          <!-- الخطوة 3 -->
+          <div class="step-panel" id="reg-step-3">
+            <div class="field">
+              <label for="reg-password">كلمة المرور الجديدة</label>
+              <div class="input-wrap">
+                <span class="input-lead"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                <input id="reg-password" class="text-input" type="password" placeholder="4 أحرف أو أرقام على الأقل" />
+                <button type="button" class="input-trail-btn" data-action="toggle-pass" data-target="reg-password" aria-label="إظهار أو إخفاء كلمة المرور">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-msg" id="reg-msg-3"></div>
+            <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px;">
+              <button type="button" class="btn btn-ghost" data-action="reg-back-2">رجوع</button>
+              <button type="submit" class="btn btn-primary" data-action="reg-finish">تأكيد وإصدار البطاقة</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- 3. بطاقة الدخول الرقمية -->
+      <section id="screen-card" class="screen">
+        <div class="screen-header">
+          <button type="button" class="icon-btn" data-go="screen-home" aria-label="رجوع">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <h2 class="screen-title">بطاقة الدخول الرقمية</h2>
+          <div style="width:40px"></div>
+        </div>
+
+        <div class="member-card" id="digital-card-preview">
+          <div class="card-top">
+            <span class="card-brand-mark">RAR</span>
+            <span class="card-badge-valid">VALID ACCESS</span>
+          </div>
+          <div class="card-mid">
+            <svg width="42" height="32" viewBox="0 0 42 32" fill="none" aria-hidden="true">
+              <rect x="1" y="1" width="40" height="30" rx="6" stroke="#6FFFE9" stroke-width="1.5" fill="rgba(72,202,228,0.12)"/>
+              <path d="M13 1v30M29 1v30M1 11h40M1 21h40" stroke="#6FFFE9" stroke-width="1.1" opacity="0.7"/>
+            </svg>
+            <div class="card-number-display" id="card-display-num">AT48291</div>
+          </div>
+          <div class="card-bot">
+            <div>
+              <div class="card-label-small">MEMBER CARD</div>
+              <div class="card-holder-name" id="card-display-name">عميل RAR المميز</div>
+            </div>
+            <div style="font-size:11px;color:var(--accent-1);font-weight:800;">VIP</div>
+          </div>
+        </div>
+
+        <p style="text-align:center;font-size:13px;color:var(--text-muted);margin-bottom:14px;">احفظ البطاقة على جهازك</p>
+
+        <div style="display:grid;gap:10px;">
+          <button type="button" class="btn btn-primary" data-action="download-card-png">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+            تحميل بصيغة PNG
+          </button>
+          <button type="button" class="btn btn-outline" data-go="screen-departments">متابعة إلى المتجر</button>
+        </div>
+      </section>
+
+      <!-- 4. تسجيل الدخول بالبطاقة -->
+      <section id="screen-login" class="screen">
+        <div class="screen-header">
+          <button type="button" class="icon-btn" data-go="screen-home" aria-label="رجوع">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <h2 class="screen-title">تسجيل الدخول بالبطاقة</h2>
+          <div style="width:40px"></div>
+        </div>
+
+        <form id="login-form" class="glass-card" novalidate>
+          <div class="field">
+            <label for="login-card">رقم البطاقة</label>
+            <div class="input-wrap">
+              <span class="input-lead"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>
+              <input id="login-card" class="text-input" type="text" placeholder="AT48291" value="AT48291" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="login-password">كلمة المرور</label>
+            <div class="input-wrap">
+              <span class="input-lead"><svg class="icon" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+              <input id="login-password" class="text-input" type="password" placeholder="••••••••" />
+              <button type="button" class="input-trail-btn" data-action="toggle-pass" data-target="login-password" aria-label="إظهار أو إخفاء كلمة المرور">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="login-remember" checked />
+            <span>تذكرني</span>
+          </label>
+
+          <div class="form-msg" id="login-msg"></div>
+
+          <div style="display:grid;gap:10px;">
+            <button type="submit" class="btn btn-primary" data-action="do-login">تسجيل الدخول</button>
+            <button type="button" class="btn btn-outline" data-action="recover-whatsapp">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L4 20l1-4.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
+              استعادة عبر الواتساب
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 5. اختيار القسم -->
+      <section id="screen-departments" class="screen">
+        <div class="screen-header">
+          <button type="button" class="icon-btn" data-go="screen-home" aria-label="رجوع">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <h2 class="screen-title">اختر وجهتك للأناقة</h2>
+          <button type="button" class="icon-btn" data-action="open-cart" aria-label="الحقيبة">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+            <span class="badge-dot js-cart-badge">0</span>
+          </button>
+        </div>
+
+        <div class="dept-grid">
+          <button type="button" class="dept-card" data-go="screen-men">
+            <div id="men-card-slot" style="width:100%;height:100%;"></div>
+            <div class="dept-overlay">
+              <h3>القسم الرجالي</h3>
+              <p>قمصان، بدلات، أحذية وإكسسوارات</p>
+            </div>
+          </button>
+
+          <button type="button" class="dept-card" data-go="screen-women">
+            <div id="women-card-slot" style="width:100%;height:100%;"></div>
+            <div class="dept-overlay">
+              <h3>القسم النسائي</h3>
+              <p>فساتين سهرة، عبايات حرير ومعاطف</p>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 6. قسم الرجال -->
+      <section id="screen-men" class="screen">
+        <div class="screen-header">
+          <button type="button" class="icon-btn" data-go="screen-departments" aria-label="رجوع">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <h2 class="screen-title">القسم الرجالي</h2>
+          <div style="width:40px"></div>
+        </div>
+
+        <div class="input-wrap" style="margin-bottom:8px;">
+          <span class="input-lead"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+          <input type="search" class="text-input" placeholder="ابحث عن الأناقة..." />
+        </div>
+
+        <div class="cat-list">
+          <button type="button" class="cat-chip" data-go="screen-product">قمصان فاخرة<span class="sub">عرض التشكيلة</span></button>
+          <button type="button" class="cat-chip" data-go="screen-product">بدلات وبليزرات<span class="sub">عرض التشكيلة</span></button>
+          <button type="button" class="cat-chip" data-go="screen-product">أحذية جلدية<span class="sub">عرض التشكيلة</span></button>
+          <button type="button" class="cat-chip" data-go="screen-product">بناطيل صوف<span class="sub">عرض التشكيلة</span></button>
+          <button type="button" class="cat-chip" style="grid-column:span 2;" data-go="screen-product">إكسسوارات<span class="sub">ساعات، أحزمة ونظارات</span></button>
+        </div>
+
+        <button type="button" class="btn btn-outline" data-go="screen-departments">رجوع للأقسام</button>
+      </section>
+
+      <!-- 7. قسم النساء -->
+      <section id="screen-women" class="screen">
+        <div class="screen-header">
+          <button type="button" class="icon-btn" data-go="screen-departments" aria-label="رجوع">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <h2 class="screen-title">القسم النسائي</h2>
+          <div style="width:40px"></div>
+        </div>
+
+        <div class="input-wrap" style="margin-bottom:8px;">
+          <span class="input-lead"><svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+          <input type="search" class="text-input" placeholder="ابحث عن الأناقة..." />
+        </div>
+
+        <div class="cat-list">
+          <button type="button" class="cat-chip" data-go="screen-product">فساتين سهرة<span class="sub">عرض التشكيلة</span></button>
+          <button type="button" class="cat-chip" data-go="screen-product">عبايات حرير<span class="sub">عرض التشكيلة</span></button>
+          <button type="button" class="cat-chip" data-go="screen-product">أحذية وحقائب<span class="sub">عرض التشكيلة</span></button>
+          <button type="button" class="cat-chip" data-go="screen-product">معاطف فاخرة<span class="sub">عرض التشكيلة</span></button>
+          <button type="button" class="cat-chip" style="grid-column:span 2;" data-go="screen-product">إكسسوارات فاخرة<span class="sub">مجوهرات وحرير</span></button>
+        </div>
+
+        <button type="button" class="btn btn-outline" data-go="screen-departments">رجوع للأقسام</button>
+      </section>
+
+      <!-- 8. تفاصيل المنتج -->
+      <section id="screen-product" class="screen">
+        <div class="screen-header">
+          <button type="button" class="icon-btn" data-go="screen-departments" aria-label="رجوع">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <h2 class="screen-title">تفاصيل القطعة</h2>
+          <button type="button" class="icon-btn" data-action="open-cart" aria-label="الحقيبة">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+            <span class="badge-dot js-cart-badge">0</span>
+          </button>
+        </div>
+
+        <div class="product-gallery">
+          <div id="product-main-slot" style="width:100%;height:100%;"></div>
+          <div class="gallery-actions">
+            <button type="button" class="icon-btn" id="fav-btn" data-action="toggle-fav" aria-label="المفضلة">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>
+            </button>
+            <button type="button" class="icon-btn" data-action="share-product" aria-label="مشاركة">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.7l7.4-4.2M8.3 13.3l7.4 4.2"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="gallery-dots" id="gallery-dots">
+          <button type="button" class="dot-btn is-active" data-action="gallery-dot" data-index="0" aria-label="صورة 1"></button>
+          <button type="button" class="dot-btn" data-action="gallery-dot" data-index="1" aria-label="صورة 2"></button>
+          <button type="button" class="dot-btn" data-action="gallery-dot" data-index="2" aria-label="صورة 3"></button>
+        </div>
+
+        <div class="glass-card">
+          <h3 style="font-size:19px;font-weight:900;">معطف صوف فاخر - RAR</h3>
+          <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">نوع القماش: صوف كشمير فاخر</p>
+
+          <div class="price-row">
+            <span class="price-tag">1,250 SAR</span>
+            <span class="deposit-badge">دفعة مقدمة 50% (625 SAR)</span>
+          </div>
+
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);">اختر المقاس</div>
+          <div class="options-row" id="size-options">
+            <button type="button" class="size-btn" data-action="pick-size" data-size="S">S</button>
+            <button type="button" class="size-btn is-selected" data-action="pick-size" data-size="M">M</button>
+            <button type="button" class="size-btn" data-action="pick-size" data-size="L">L</button>
+            <button type="button" class="size-btn" data-action="pick-size" data-size="XL">XL</button>
+          </div>
+
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);">اختر اللون</div>
+          <div class="options-row" id="color-options">
+            <button type="button" class="color-btn is-selected" style="background:#2E081B;" data-action="pick-color" data-color="عنابي ملكي" aria-label="عنابي ملكي"></button>
+            <button type="button" class="color-btn" style="background:#141418;" data-action="pick-color" data-color="أسود فاحم" aria-label="أسود فاحم"></button>
+            <button type="button" class="color-btn" style="background:#2B5B68;" data-action="pick-color" data-color="تركوازي داكن" aria-label="تركوازي داكن"></button>
+          </div>
+
+          <button type="button" class="btn btn-primary" data-action="add-to-cart">أضف إلى الحقيبة • 625 SAR</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- شريط التنقل السفلي الثابت لشاشات المتجر -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="التنقل السفلي">
+      <button type="button" class="bnav-btn" data-go="screen-home">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" class="bnav-btn" data-go="screen-men">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span>البحث</span>
+      </button>
+      <button type="button" class="bnav-btn" data-action="open-cart">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span class="badge-dot js-cart-badge" style="top:-2px;left:18%;">0</span>
+        <span>الحقيبة</span>
+      </button>
+      <button type="button" class="bnav-btn" data-go="screen-login">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <span>الحساب</span>
+      </button>
+    </nav>
   </div>
 
   <script>
-    const SUPABASE_OTP_URL = "https://YOUR_PROJECT_REF.supabase.co/functions/v1/rar-otp";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const ADMIN_WA = "249902358502";
+    // =====================================================
+    // 1. إعدادات الصور القابلة للتعديل في مكان واحد
+    // =====================================================
+    const ASSETS = {
+      bgSilk: "",
+      logo: "",
+      heroModels: "",
+      menCard: "",
+      womenCard: "",
+      productMain: ""
+    };
 
-    const isDebug = new URLSearchParams(location.search).get("debug") === "1";
-    const mqMobile = window.matchMedia("(max-width: 820px), (orientation: portrait)");
+    const STORE_KEY = "rar_luxury_account_v1";
+    const CART_KEY = "rar_luxury_cart_count_v1";
 
-    let mode = "home";
-    let cooldown = 0;
-    let timerId = null;
-    let splashTimer = null;
-    let splashHideTimer = null;
+    const state = {
+      cartCount: 0,
+      selectedSize: "M",
+      selectedColor: "عنابي ملكي",
+      isFav: false,
+      activeAccount: {
+        cardNumber: "AT48291",
+        fullName: "عميل RAR المميز",
+        phone: "249900000000",
+        password: ""
+      }
+    };
 
-    if (isDebug) document.body.classList.add("show-hud", "debug-boxes");
+    // دالة مساعدة لإنشاء إشعار Toast
+    let toastTimer = null;
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("is-show"), 2600);
+    }
 
-    function syncImagesAndLayers() {
-      const mobile = mqMobile.matches;
-      document.body.classList.toggle("is-mobile", mobile);
+    // بديل بصري أنيق عند غياب الصورة أو خطأ التحميل
+    function buildFallback(label) {
+      const wrap = document.createElement("div");
+      wrap.className = "img-fallback";
+      wrap.innerHTML =
+        '<svg class="icon" style="width:32px;height:32px;color:#6FFFE9;" viewBox="0 0 24 24">' +
+        '<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>' +
+        '</svg><span>' + label + "</span>";
+      return wrap;
+    }
 
-      document.querySelectorAll(".stage-frame").forEach((frame) => {
-        const img = frame.querySelector(".stage-img");
-        const nextSrc = mobile ? img.dataset.mobile : img.dataset.desktop;
-        if (img.getAttribute("src") !== nextSrc) {
-          img.setAttribute("src", nextSrc);
+    function mountImage(slotId, src, alt, fallbackLabel) {
+      try {
+        const slot = document.getElementById(slotId);
+        if (!slot) return;
+        slot.innerHTML = "";
+        if (!src || !src.trim()) {
+          slot.appendChild(buildFallback(fallbackLabel));
+          return;
         }
-        const desktopLayer = frame.querySelector(".layer-desktop");
-        const mobileLayer = frame.querySelector(".layer-mobile");
-        desktopLayer.classList.toggle("active-layer", !mobile);
-        mobileLayer.classList.toggle("active-layer", mobile);
-        syncLayerToImage(frame, img, mobile ? mobileLayer : desktopLayer);
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = alt;
+        img.onerror = function () {
+          slot.innerHTML = "";
+          slot.appendChild(buildFallback(fallbackLabel));
+        };
+        slot.appendChild(img);
+      } catch (_) {}
+    }
+
+    function initAssets() {
+      try {
+        mountImage("bg-silk-slot", ASSETS.bgSilk, "خلفية RAR الحريرية", "");
+        if (!ASSETS.bgSilk) {
+          const bgSlot = document.getElementById("bg-silk-slot");
+          if (bgSlot) bgSlot.innerHTML = "";
+        }
+        mountImage("splash-logo-slot", ASSETS.logo, "شعار RAR", "RAR");
+        mountImage("home-logo-slot", ASSETS.logo, "شعار RAR", "RAR");
+        mountImage("hero-models-slot", ASSETS.heroModels, "أزياء RAR الفاخرة", "RAR LUXURY COLLECTION");
+        mountImage("men-card-slot", ASSETS.menCard, "القسم الرجالي", "MEN COLLECTION");
+        mountImage("women-card-slot", ASSETS.womenCard, "القسم النسائي", "WOMEN COLLECTION");
+        mountImage("product-main-slot", ASSETS.productMain, "معطف صوف فاخر - RAR", "CASHMERE COAT • RAR");
+      } catch (_) {}
+    }
+
+    // التنقل بين الشاشات
+    const STORE_SCREENS = new Set(["screen-departments", "screen-men", "screen-women", "screen-product"]);
+
+    function goToScreen(screenId) {
+      const target = document.getElementById(screenId);
+      if (!target) return;
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("is-active"));
+      target.classList.add("is-active");
+
+      const bottomNav = document.getElementById("bottom-nav");
+      if (bottomNav) {
+        bottomNav.classList.toggle("is-visible", STORE_SCREENS.has(screenId));
+      }
+
+      document.querySelectorAll(".bnav-btn").forEach((btn) => {
+        btn.classList.toggle("is-current", btn.getAttribute("data-go") === screenId);
+      });
+
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function updateCartBadges() {
+      document.querySelectorAll(".js-cart-badge").forEach((badge) => {
+        badge.textContent = String(state.cartCount);
+        badge.classList.toggle("has-items", state.cartCount > 0);
       });
     }
 
-    function syncLayerToImage(frame, img, layer) {
-      if (!frame || !img || !layer) return;
-      const rect = frame.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+    function setRegisterStep(stepNum) {
+      [1, 2, 3].forEach((n) => {
+        const panel = document.getElementById("reg-step-" + n);
+        const node = document.getElementById("step-node-" + n);
+        if (panel) panel.classList.toggle("is-current", n === stepNum);
+        if (node) {
+          node.classList.toggle("is-current", n === stepNum);
+          node.classList.toggle("is-done", n < stepNum);
+        }
+      });
+    }
 
-      if (!img.naturalWidth || !img.naturalHeight) {
-        layer.style.left = "0px";
-        layer.style.top = "0px";
-        layer.style.width = `${rect.width}px`;
-        layer.style.height = `${rect.height}px`;
-        layer.style.right = "0px";
-        layer.style.bottom = "0px";
+    function updateDigitalCardView(account) {
+      const numEl = document.getElementById("card-display-num");
+      const nameEl = document.getElementById("card-display-name");
+      if (numEl) numEl.textContent = account.cardNumber;
+      if (nameEl) nameEl.textContent = account.fullName || "عميل RAR المميز";
+    }
+
+    function generateCardNumber() {
+      const randomFive = Math.floor(10000 + Math.random() * 90000);
+      return "AT" + randomFive;
+    }
+
+    // رسم البطاقة على HTML5 Canvas وتحميلها بصيغة PNG
+    function downloadCardPng() {
+      try {
+        const canvas = document.getElementById("card-canvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, "#3D0A24");
+        grad.addColorStop(0.5, "#16030D");
+        grad.addColorStop(1, "#0E3442");
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // إطار معدني خفيف
+        ctx.strokeStyle = "rgba(111, 255, 233, 0.55)";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(18, 18, w - 36, h - 36);
+
+        // لمعة مائلة
+        const sheen = ctx.createLinearGradient(0, 0, w, h);
+        sheen.addColorStop(0.25, "rgba(255,255,255,0)");
+        sheen.addColorStop(0.5, "rgba(255,255,255,0.12)");
+        sheen.addColorStop(0.75, "rgba(255,255,255,0)");
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, w, h);
+
+        // الشعار والشارة
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 62px Arial, sans-serif";
+        ctx.fillText("RAR", 64, 118);
+
+        ctx.fillStyle = "rgba(111, 255, 233, 0.16)";
+        ctx.fillRect(w - 280, 62, 214, 52);
+        ctx.strokeStyle = "#6FFFE9";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(w - 280, 62, 214, 52);
+        ctx.fillStyle = "#6FFFE9";
+        ctx.font = "bold 24px Arial, sans-serif";
+        ctx.fillText("VALID ACCESS", w - 252, 97);
+
+        // شريحة إلكترونية
+        ctx.fillStyle = "rgba(72, 202, 228, 0.16)";
+        ctx.fillRect(64, 240, 110, 82);
+        ctx.strokeStyle = "#6FFFE9";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(64, 240, 110, 82);
+
+        // رقم البطاقة
+        ctx.fillStyle = "#6FFFE9";
+        ctx.font = "900 68px monospace";
+        ctx.fillText(state.activeAccount.cardNumber, 220, 304);
+
+        // بيانات العميل
+        ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+        ctx.font = "bold 24px Arial, sans-serif";
+        ctx.fillText("MEMBER CARD", 64, 465);
+
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "bold 38px Arial, sans-serif";
+        ctx.fillText(state.activeAccount.fullName || "RAR Member", 64, 518);
+
+        ctx.fillStyle = "#48CAE4";
+        ctx.font = "900 32px Arial, sans-serif";
+        ctx.fillText("VIP", w - 125, 518);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = "RAR-" + state.activeAccount.cardNumber + ".png";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        showToast("تم تحميل البطاقة: RAR-" + state.activeAccount.cardNumber + ".png");
+      } catch (_) {
+        showToast("تعذر إنشاء صورة البطاقة على هذا المتصفح.");
+      }
+    }
+
+    // استعادة الحالة من localStorage بأمان
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.cardNumber) {
+            state.activeAccount = parsed;
+            const loginCard = document.getElementById("login-card");
+            if (loginCard) loginCard.value = parsed.cardNumber;
+          }
+        }
+        const savedCart = parseInt(localStorage.getItem(CART_KEY) || "0", 10);
+        if (!Number.isNaN(savedCart) && savedCart >= 0) {
+          state.cartCount = savedCart;
+        }
+      } catch (_) {}
+      updateDigitalCardView(state.activeAccount);
+      updateCartBadges();
+    }
+
+    function saveAccount(acc) {
+      state.activeAccount = acc;
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(acc));
+      } catch (_) {}
+      updateDigitalCardView(acc);
+    }
+
+    // سلوك خانات OTP
+    function initOtpInputs() {
+      try {
+        const digits = Array.from(document.querySelectorAll(".otp-digit"));
+        digits.forEach((input, idx) => {
+          input.addEventListener("input", () => {
+            input.value = input.value.replace(/\D/g, "").slice(0, 1);
+            if (input.value && digits[idx + 1]) digits[idx + 1].focus();
+          });
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace" && !input.value && digits[idx - 1]) {
+              digits[idx - 1].focus();
+            }
+          });
+        });
+      } catch (_) {}
+    }
+
+    // معالجة إرسال النماذج لمنع إعادة تحميل الصفحة
+    function initForms() {
+      const regForm = document.getElementById("register-form");
+      if (regForm) regForm.addEventListener("submit", (e) => e.preventDefault());
+
+      const loginForm = document.getElementById("login-form");
+      if (loginForm) loginForm.addEventListener("submit", (e) => e.preventDefault());
+    }
+
+    // =====================================================
+    // 2. Event Delegation واحد لكل الأزرار والتفاعلات
+    // =====================================================
+    document.addEventListener("click", (e) => {
+      const goBtn = e.target.closest("[data-go]");
+      if (goBtn) {
+        e.preventDefault();
+        goToScreen(goBtn.getAttribute("data-go"));
         return;
       }
 
-      const imgRatio = img.naturalWidth / img.naturalHeight;
-      const boxRatio = rect.width / rect.height;
+      const actionBtn = e.target.closest("[data-action]");
+      if (!actionBtn) return;
 
-      let drawW = rect.width;
-      let drawH = rect.height;
-      let offsetX = 0;
-      let offsetY = 0;
+      const action = actionBtn.getAttribute("data-action");
+      e.preventDefault();
 
-      if (boxRatio > imgRatio) {
-        drawW = rect.height * imgRatio;
-        offsetX = (rect.width - drawW) / 2;
-      } else {
-        drawH = rect.width / imgRatio;
-        offsetY = (rect.height - drawH) / 2;
-      }
+      switch (action) {
+        case "show-about":
+          showToast("RAR — منصة أزياء فاخرة بتجربة تسوق ذكية وبطاقة دخول رقمية.");
+          break;
 
-      layer.style.right = "auto";
-      layer.style.bottom = "auto";
-      layer.style.left = `${offsetX}px`;
-      layer.style.top = `${offsetY}px`;
-      layer.style.width = `${drawW}px`;
-      layer.style.height = `${drawH}px`;
-    }
+        case "open-cart":
+          showToast("حقيبة التسوق تحتوي حالياً على " + state.cartCount + " قطعة.");
+          break;
 
-    const ro = new ResizeObserver(syncImagesAndLayers);
-    document.querySelectorAll(".stage-frame").forEach((frame) => {
-      ro.observe(frame);
-      const img = frame.querySelector(".stage-img");
-      img.addEventListener("load", syncImagesAndLayers);
-    });
-    window.addEventListener("resize", syncImagesAndLayers);
-    mqMobile.addEventListener?.("change", syncImagesAndLayers);
-
-    function hideSplash() {
-      clearTimeout(splashTimer);
-      clearTimeout(splashHideTimer);
-      const el = document.getElementById("splash");
-      el.classList.add("fading");
-      splashHideTimer = setTimeout(() => el.classList.add("done"), 250);
-    }
-
-    function replaySplash() {
-      const el = document.getElementById("splash");
-      clearTimeout(splashTimer);
-      clearTimeout(splashHideTimer);
-      el.classList.remove("done", "fading");
-      splashTimer = setTimeout(hideSplash, 2000);
-    }
-
-    function switchMode(next) {
-      mode = next;
-      document.getElementById("frame-home").classList.toggle("active", next === "home");
-      document.getElementById("frame-auth").classList.toggle("active", next === "auth");
-      requestAnimationFrame(syncImagesAndLayers);
-    }
-    function toggleMode() { switchMode(mode === "home" ? "auth" : "home"); }
-
-    function openSheet(name) {
-      const isLogin = name === "login";
-      document.getElementById("view-login").style.display = isLogin ? "block" : "none";
-      document.getElementById("view-register").style.display = isLogin ? "none" : "block";
-      document.getElementById("tab-login").classList.toggle("active", isLogin);
-      document.getElementById("tab-register").classList.toggle("active", !isLogin);
-      document.getElementById("sheet").classList.add("open");
-    }
-
-    function openAuthSheet(name) {
-      switchMode("auth");
-      openSheet(name);
-    }
-
-    function closeSheet() { document.getElementById("sheet").classList.remove("open"); }
-
-    function toggleEye() {
-      const el = document.getElementById("in-pin");
-      el.type = el.type === "password" ? "text" : "password";
-      openSheet("login");
-    }
-
-    const otpBoxes = Array.from(document.querySelectorAll(".otp-box"));
-    otpBoxes.forEach((box, idx) => {
-      box.addEventListener("input", () => {
-        box.value = box.value.replace(/\D/g, "").slice(0, 1);
-        if (box.value && otpBoxes[idx + 1]) otpBoxes[idx + 1].focus();
-      });
-      box.addEventListener("keydown", (e) => {
-        if (e.key === "Backspace" && !box.value && otpBoxes[idx - 1]) otpBoxes[idx - 1].focus();
-      });
-      box.addEventListener("paste", (e) => {
-        const text = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, 4);
-        if (!text) return;
-        e.preventDefault();
-        text.split("").forEach((ch, i) => { if (otpBoxes[i]) otpBoxes[i].value = ch; });
-        otpBoxes[Math.min(text.length, 3)].focus();
-      });
-    });
-
-    function startCooldown(sec = 60) {
-      cooldown = sec;
-      const btn = document.getElementById("btn-send-otp");
-      const label = document.getElementById("otp-timer");
-      btn.disabled = true;
-      clearInterval(timerId);
-      const tick = () => {
-        if (cooldown <= 0) {
-          btn.disabled = false;
-          label.textContent = "";
-          clearInterval(timerId);
-          return;
+        case "toggle-pass": {
+          const targetId = actionBtn.getAttribute("data-target");
+          const input = document.getElementById(targetId);
+          if (input) input.type = input.type === "password" ? "text" : "password";
+          break;
         }
-        label.textContent = `إعادة الإرسال بعد ${cooldown}ث`;
-        cooldown -= 1;
-      };
-      tick();
-      timerId = setInterval(tick, 1000);
-    }
 
-    async function callOtpApi(payload) {
-      if (SUPABASE_OTP_URL.includes("YOUR_PROJECT_REF") || SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")) {
-        throw new Error("أضف رابط Supabase ومفتاح anon أولاً.");
+        case "reg-next-1": {
+          const name = (document.getElementById("reg-name")?.value || "").trim();
+          const phone = (document.getElementById("reg-phone")?.value || "").trim();
+          const msg = document.getElementById("reg-msg-1");
+          if (!name || !phone) {
+            if (msg) msg.textContent = "يرجى إدخال الاسم الكامل ورقم الواتساب.";
+            return;
+          }
+          if (msg) msg.textContent = "";
+          setRegisterStep(2);
+          break;
+        }
+
+        case "reg-back-1":
+          setRegisterStep(1);
+          break;
+
+        case "reg-next-2": {
+          const code = Array.from(document.querySelectorAll(".otp-digit")).map((i) => i.value).join("");
+          const msg = document.getElementById("reg-msg-2");
+          if (code.length < 4) {
+            if (msg) msg.textContent = "أدخل رمز التحقق المكون من 4 أرقام (مثال: 4829).";
+            return;
+          }
+          if (msg) msg.textContent = "";
+          setRegisterStep(3);
+          break;
+        }
+
+        case "reg-back-2":
+          setRegisterStep(2);
+          break;
+
+        case "reg-finish": {
+          const name = (document.getElementById("reg-name")?.value || "").trim();
+          const phone = (document.getElementById("reg-phone")?.value || "").trim();
+          const password = (document.getElementById("reg-password")?.value || "").trim();
+          const msg = document.getElementById("reg-msg-3");
+          if (password.length < 4) {
+            if (msg) msg.textContent = "كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل.";
+            return;
+          }
+          const cardNumber = generateCardNumber();
+          saveAccount({ cardNumber, fullName: name, phone, password });
+          const loginCard = document.getElementById("login-card");
+          if (loginCard) loginCard.value = cardNumber;
+          if (msg) msg.textContent = "";
+          showToast("تم إصدار بطاقتك بنجاح: " + cardNumber);
+          goToScreen("screen-card");
+          break;
+        }
+
+        case "download-card-png":
+          downloadCardPng();
+          break;
+
+        case "do-login": {
+          const card = (document.getElementById("login-card")?.value || "").trim().toUpperCase();
+          const pass = (document.getElementById("login-password")?.value || "").trim();
+          const msg = document.getElementById("login-msg");
+          const isDemo = card === "AT48291";
+          const isSavedMatch = card === state.activeAccount.cardNumber && (!state.activeAccount.password || pass === state.activeAccount.password);
+
+          if (!card || !pass) {
+            if (msg) {
+              msg.classList.remove("is-ok");
+              msg.textContent = "أدخل رقم البطاقة وكلمة المرور.";
+            }
+            return;
+          }
+
+          if (isDemo || isSavedMatch) {
+            if (msg) {
+              msg.classList.add("is-ok");
+              msg.textContent = "تم تسجيل الدخول بنجاح.";
+            }
+            showToast("مرحباً بك في RAR");
+            goToScreen("screen-departments");
+          } else {
+            if (msg) {
+              msg.classList.remove("is-ok");
+              msg.textContent = "بيانات البطاقة غير مطابقة. جرّب الحساب التجريبي AT48291.";
+            }
+          }
+          break;
+        }
+
+        case "recover-whatsapp":
+          showToast("رقم البطاقة المسجل للاستعادة: " + state.activeAccount.cardNumber);
+          break;
+
+        case "toggle-fav":
+          state.isFav = !state.isFav;
+          actionBtn.style.color = state.isFav ? "#6FFFE9" : "#F9F3F6";
+          actionBtn.style.borderColor = state.isFav ? "#48CAE4" : "rgba(255,255,255,0.14)";
+          showToast(state.isFav ? "تمت الإضافة إلى المفضلة." : "تمت الإزالة من المفضلة.");
+          break;
+
+        case "share-product":
+          showToast("تم نسخ رابط: معطف صوف فاخر - RAR");
+          break;
+
+        case "gallery-dot": {
+          const idx = actionBtn.getAttribute("data-index");
+          document.querySelectorAll("#gallery-dots .dot-btn").forEach((d) => {
+            d.classList.toggle("is-active", d.getAttribute("data-index") === idx);
+          });
+          break;
+        }
+
+        case "pick-size":
+          state.selectedSize = actionBtn.getAttribute("data-size") || "M";
+          document.querySelectorAll("#size-options .size-btn").forEach((b) => b.classList.remove("is-selected"));
+          actionBtn.classList.add("is-selected");
+          break;
+
+        case "pick-color":
+          state.selectedColor = actionBtn.getAttribute("data-color") || "عنابي ملكي";
+          document.querySelectorAll("#color-options .color-btn").forEach((b) => b.classList.remove("is-selected"));
+          actionBtn.classList.add("is-selected");
+          break;
+
+        case "add-to-cart":
+          state.cartCount += 1;
+          try {
+            localStorage.setItem(CART_KEY, String(state.cartCount));
+          } catch (_) {}
+          updateCartBadges();
+          showToast("تمت إضافة المعطف (" + state.selectedSize + " - " + state.selectedColor + ") إلى الحقيبة.");
+          break;
       }
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 12000);
-      try {
-        const res = await fetch(SUPABASE_OTP_URL, {
-          method: "POST",
-          signal: ctrl.signal,
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-          },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "تعذر إتمام الطلب.");
-        return data;
-      } finally {
-        clearTimeout(t);
-      }
-    }
-
-    async function sendOtp() {
-      const phone = document.getElementById("reg-phone").value.trim();
-      const msg = document.getElementById("msg-reg");
-      if (phone.length < 9) return (msg.textContent = "أدخل رقم الواتساب بالمفتاح الدولي.");
-      msg.textContent = "جاري إرسال رمز OTP...";
-      try {
-        await callOtpApi({ action: "send_otp", phone, purpose: "register" });
-        msg.textContent = "تم إرسال الرمز إلى واتساب (صالح 5 دقائق).";
-        startCooldown(60);
-      } catch (e) {
-        msg.textContent = e.name === "AbortError" ? "انتهت مهلة الاتصال." : e.message;
-      }
-    }
-
-    async function issueCard() {
-      const name = document.getElementById("reg-name").value.trim();
-      const phone = document.getElementById("reg-phone").value.trim();
-      const pin = document.getElementById("reg-pin").value.trim();
-      const otp = otpBoxes.map(b => b.value).join("");
-      const msg = document.getElementById("msg-reg");
-      const btn = document.getElementById("btn-issue");
-      if (!name || !phone || pin.length < 4 || otp.length < 4) {
-        return (msg.textContent = "أكمل البيانات ورمز OTP المكون من 4 أرقام.");
-      }
-      btn.disabled = true;
-      msg.textContent = "جاري التحقق وإصدار البطاقة...";
-      try {
-        const data = await callOtpApi({ action: "register_verify", name, phone, pin, otp });
-        document.getElementById("in-card").value = data.card_code;
-        msg.textContent = `تم إصدار البطاقة: ${data.card_code}`;
-        setSession(data.card_code, data.full_name);
-      } catch (e) {
-        msg.textContent = e.name === "AbortError" ? "انتهت مهلة الاتصال." : e.message;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function doLogin() {
-      const identifier = document.getElementById("in-card").value.trim();
-      const pin = document.getElementById("in-pin").value.trim();
-      const msg = document.getElementById("msg-login");
-      const btn = document.getElementById("btn-login");
-      if (!identifier || !pin) return (msg.textContent = "أدخل رقم البطاقة أو الواتساب وكلمة المرور.");
-      btn.disabled = true;
-      msg.textContent = "جاري التحقق...";
-      try {
-        const data = await callOtpApi({ action: "login", identifier, pin });
-        setSession(data.card_code, data.full_name);
-        msg.textContent = "";
-        closeSheet();
-      } catch (e) {
-        msg.textContent = e.name === "AbortError" ? "انتهت مهلة الاتصال." : e.message;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function setSession(cardCode, fullName) {
-      sessionStorage.setItem("rar_session", JSON.stringify({ cardCode, fullName }));
-      const pill = document.getElementById("session-pill");
-      pill.textContent = `RAR • ${cardCode}`;
-      pill.classList.add("show");
-    }
-
-    function recoverWA() {
-      window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent("استعادة حساب RAR")}`, "_blank");
-    }
-
-    closeSheet();
-    syncImagesAndLayers();
-    switchMode("home");
-    requestAnimationFrame(() => {
-      splashTimer = setTimeout(hideSplash, 2000);
     });
 
-    (() => {
-      try {
-        const s = JSON.parse(sessionStorage.getItem("rar_session") || "null");
-        if (s?.cardCode) setSession(s.cardCode, s.fullName);
-      } catch (_) {}
-    })();
+    // تهيئة التطبيق + إخفاء شاشة البداية بعد 2000ms ثابتة
+    document.addEventListener("DOMContentLoaded", () => {
+      initAssets();
+      loadSavedState();
+      initOtpInputs();
+      initForms();
+
+      setTimeout(() => {
+        const splash = document.getElementById("splash-screen");
+        if (splash) {
+          splash.classList.add("is-hidden");
+          splash.style.pointerEvents = "none";
+          splash.style.visibility = "hidden";
+          splash.style.zIndex = "-1";
+          setTimeout(() => {
+            splash.style.display = "none";
+          }, 420);
+        }
+        goToScreen("screen-home");
+      }, 2000);
+    });
   </script>
 </body>
 </html>
