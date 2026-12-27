@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RAR — الأناقة خارج حدود الزمن</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-0: #12040C;
+      --bg-1: #160510;
+      --bg-2: #2B081B;
+      --bg-3: #470C28;
+      --cyan-1: #22D3EE;
+      --cyan-2: #06B6D4;
+      --cyan-cta-a: #18C4D8;
+      --cyan-cta-b: #0E94A8;
+      --text-main: #FBF6F9;
+      --text-muted: #CDB8C4;
+      --glass: rgba(28, 7, 19, 0.62);
+      --glass-strong: rgba(18, 4, 12, 0.88);
+      --border: rgba(255, 255, 255, 0.14);
+      --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+      --light-filter: brightness(1) contrast(1) saturate(1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-0);
+      color: var(--text-main);
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    .font-serif-luxury { font-family: 'Playfair Display', Georgia, serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Ambient Silk Burgundy Backdrop */
+    .silk-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 55% at 15% 15%, rgba(71, 12, 40, 0.72), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 85% 80%, rgba(43, 8, 27, 0.85), transparent 60%),
+        radial-gradient(circle at 75% 20%, rgba(34, 211, 238, 0.12), transparent 42%),
+        linear-gradient(145deg, #12040C 0%, #2B081B 48%, #160510 100%);
+      overflow: hidden;
+    }
+
+    .silk-ribbon {
+      position: absolute;
+      width: 140vw;
+      height: 36vh;
+      left: -20vw;
+      border-radius: 50%;
+      filter: blur(42px);
+      opacity: 0.32;
+      transform: translate3d(0, 0, 0);
+      will-change: transform, opacity;
+      transition: transform 0.6s var(--ease-luxury);
+    }
+    .silk-ribbon.r1 {
+      top: -12vh;
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.38), rgba(71, 12, 40, 0.6), transparent);
+      animation: drift1 16s ease-in-out infinite alternate;
+    }
+    .silk-ribbon.r2 {
+      bottom: -14vh;
+      background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.3), rgba(110, 18, 58, 0.55), transparent);
+      animation: drift2 20s ease-in-out infinite alternate;
+    }
+    body.perf-balanced .silk-ribbon { animation: none; opacity: 0.18; }
+    body.tab-hidden .silk-ribbon,
+    body.tab-hidden .scan-beam,
+    body.tab-hidden .pulse-low { animation-play-state: paused !important; }
+
+    @keyframes drift1 {
+      from { transform: translate3d(-2%, 0, 0) rotate(-3deg); }
+      to { transform: translate3d(3%, 4%, 0) rotate(2deg); }
+    }
+    @keyframes drift2 {
+      from { transform: translate3d(2%, 0, 0) rotate(2deg); }
+      to { transform: translate3d(-3%, -3%, 0) rotate(-3deg); }
+    }
+
+    /* Glass Surfaces & CTAs */
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 22px;
+      transition: border-color 0.28s var(--ease-luxury), transform 0.28s var(--ease-luxury), box-shadow 0.28s var(--ease-luxury);
+    }
+    .glass-card:hover {
+      border-color: rgba(34, 211, 238, 0.34);
+    }
+
+    .cta-cyan {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--cyan-cta-a), var(--cyan-cta-b));
+      color: #06181D;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 28px rgba(6, 182, 212, 0.28);
+      transition: transform 0.2s var(--ease-luxury), box-shadow 0.2s var(--ease-luxury);
+    }
+    .cta-cyan::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.45) 50%, transparent 75%);
+      transform: translateX(-120%);
+      transition: transform 0.65s var(--ease-luxury);
+    }
+    .cta-cyan:hover::after { transform: translateX(120%); }
+    .cta-cyan:hover { transform: translateY(-1px); box-shadow: 0 14px 34px rgba(34, 211, 238, 0.36); }
+    .cta-cyan:active { transform: translateY(0) scale(0.985); }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-main);
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+    .btn-glass:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.1);
+    }
+
+    /* Navigation Active Line */
+    .nav-link {
+      position: relative;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+    .nav-link:hover, .nav-link.is-active { color: #FFFFFF; }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--cyan-1), var(--cyan-2));
+      transform: scaleX(0);
+      transition: transform 0.28s var(--ease-luxury);
+    }
+    .nav-link.is-active::after { transform: scaleX(1); }
+
+    /* Splash Screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(71, 12, 40, 0.9), #12040C 72%);
+      transition: opacity 0.6s var(--ease-luxury), visibility 0.6s var(--ease-luxury);
+    }
+    #splash-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .star-pulse {
+      animation: starPulse 2.4s ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes starPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.22); opacity: 1; }
+    }
+
+    /* View Switching */
+    .app-view { display: none; }
+    .app-view.is-active {
+      display: block;
+      animation: viewEnter 0.42s var(--ease-luxury);
+    }
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 3D Membership Pass Card */
+    .card-3d-scene { perspective: 1200px; }
+    .card-3d-inner {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.586 / 1;
+      transform-style: preserve-3d;
+      transition: transform 0.7s var(--ease-luxury);
+      cursor: pointer;
+    }
+    .card-3d-inner.is-flipped { transform: rotateY(180deg); }
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55), 0 0 32px rgba(6, 182, 212, 0.16);
+    }
+    .card-face-front {
+      background:
+        radial-gradient(circle at 18% 18%, rgba(34, 211, 238, 0.22), transparent 45%),
+        linear-gradient(135deg, #3D0A24 0%, #160510 52%, #0D2F3B 100%);
+    }
+    .card-face-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(135deg, #160510 0%, #2B081B 58%, #0C2A35 100%);
+    }
+    .card-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(120deg, transparent 22%, rgba(255,255,255,0.14) 50%, transparent 78%);
+    }
+
+    /* Calibration Beam (AI Try-On) */
+    .scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #22D3EE, #E0F2FE, #22D3EE, transparent);
+      box-shadow: 0 0 18px #22D3EE, 0 0 36px rgba(34,211,238,0.65);
+      animation: beamMove 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes beamMove {
+      0% { top: 6%; opacity: 0.2; }
+      50% { top: 92%; opacity: 1; }
+      100% { top: 6%; opacity: 0.2; }
+    }
+
+    .pulse-low { animation: pulseLow 1.2s ease-in-out infinite; }
+    @keyframes pulseLow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    /* Lighting Simulator */
+    .lighting-target {
+      filter: var(--light-filter);
+      transition: filter 0.35s var(--ease-luxury);
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #12040C; }
+    ::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.35); border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-400/30 selection:text-white">
+  <!-- Ambient Silk Backdrop -->
+  <div class="silk-bg" id="silk-bg">
+    <div class="silk-ribbon r1"></div>
+    <div class="silk-ribbon r2"></div>
+  </div>
+
+  <!-- Brand Splash / Intro -->
+  <div id="splash-screen" role="dialog" aria-label="RAR Intro">
+    <div class="relative flex flex-col items-center text-center px-6">
+      <div class="mb-5 drop-shadow-[0_0_28px_rgba(34,211,238,0.45)]" id="splash-logo-svg"></div>
+      <p class="text-xs sm:text-sm tracking-[0.28em] uppercase text-cyan-200/80 mb-8 font-serif-luxury">
+        SHOP SMARTER • LIVE BETTER
+      </p>
+      <div class="w-56 h-1 rounded-full bg-white/10 overflow-hidden mb-5">
+        <div id="splash-progress" class="h-full w-0 bg-gradient-to-r from-cyan-400 to-teal-300 transition-all duration-300"></div>
+      </div>
+      <button type="button" onclick="hideSplash()" class="cta-cyan px-7 py-2.5 rounded-full text-sm">
+        ادخل التجربة
+      </button>
+    </div>
+  </div>
+
+  <!-- Smart Header -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#12040C]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button type="button" onclick="navigate('home')" class="flex items-center gap-2 shrink-0 group">
+        <span class="w-9 h-9 rounded-xl bg-white/5 border border-cyan-400/30 flex items-center justify-center group-hover:border-cyan-300 transition">
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
+            <path d="M22 24C22 14 42 14 42 24" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12 40C18 52 46 52 52 40" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+            <text x="32" y="39" text-anchor="middle" fill="#F8FAFC" font-family="Playfair Display, serif" font-weight="800" font-size="16">RAR</text>
+          </svg>
+        </span>
+        <span class="font-serif-luxury text-xl font-bold tracking-widest text-white">RAR</span>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold" aria-label="Main">
+        <button type="button" data-nav="home" onclick="navigate('home')" class="nav-link is-active">الرئيسية</button>
+        <button type="button" data-nav="vault" onclick="navigate('vault')" class="nav-link">جديدنا</button>
+        <button type="button" data-nav="shop" onclick="navigate('shop')" class="nav-link">المتجر</button>
+        <button type="button" data-nav="tryon" onclick="navigate('tryon')" class="nav-link">AI Try-On</button>
+        <button type="button" data-nav="wardrobe" onclick="navigate('wardrobe')" class="nav-link">خزانتي</button>
+        <button type="button" data-nav="about" onclick="navigate('about')" class="nav-link">حولنا</button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openPalette()" title="Search (⌘K)" class="btn-glass px-2.5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span class="hidden sm:inline text-white/75 tabular-nums">⌘K</span>
+        </button>
+
+        <button type="button" onclick="openPassModal()" class="btn-glass px-2.5 py-2 rounded-xl text-xs font-bold text-cyan-200 flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+          <span class="hidden sm:inline">VIP</span>
+        </button>
+
+        <button type="button" onclick="toggleDir()" id="dir-btn" class="btn-glass px-2.5 py-2 rounded-xl text-xs font-bold">EN</button>
+
+        <button type="button" onclick="togglePerf()" id="perf-btn" title="وضع الأداء الذكي" class="hidden sm:flex btn-glass px-2.5 py-2 rounded-xl text-xs font-semibold text-cyan-200/90">
+          Ultra 3D
+        </button>
+
+        <button type="button" onclick="openBag()" class="relative btn-glass p-2 rounded-xl" aria-label="Shopping Bag">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span id="bag-badge" class="absolute -top-1.5 -start-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-r from-cyan-400 to-teal-300 text-[#06181D] text-[10px] font-black flex items-center justify-center tabular-nums">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Scrollable Nav Strip -->
+    <div class="lg:hidden flex items-center gap-4 px-4 pb-2.5 overflow-x-auto text-xs font-bold border-t border-white/5 pt-2">
+      <button type="button" data-nav="home" onclick="navigate('home')" class="nav-link is-active whitespace-nowrap">الرئيسية</button>
+      <button type="button" data-nav="shop" onclick="navigate('shop')" class="nav-link whitespace-nowrap">المتجر</button>
+      <button type="button" data-nav="tryon" onclick="navigate('tryon')" class="nav-link whitespace-nowrap">AI Try-On</button>
+      <button type="button" data-nav="wardrobe" onclick="navigate('wardrobe')" class="nav-link whitespace-nowrap">خزانتي</button>
+      <button type="button" data-nav="vault" onclick="navigate('vault')" class="nav-link whitespace-nowrap">الدروبات</button>
+      <button type="button" data-nav="auth" onclick="navigate('auth')" class="nav-link whitespace-nowrap">الدخول</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-20">
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="app-view is-active space-y-12">
+      <!-- Split Editorial Hero -->
+      <div class="glass-card p-5 sm:p-8 lg:p-10 overflow-hidden relative">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Visual Frame (uses auth_desktop.jpg on desktop / auth_mobaile.jpg on mobile) -->
+          <div class="lg:col-span-5 relative rounded-2xl overflow-hidden border border-white/15 aspect-[4/3] lg:aspect-[4/5] bg-[#2B081B]/60">
+            <img id="hero-img-desktop" alt="RAR Editorial Luxury" class="hidden sm:block w-full h-full object-cover" />
+            <img id="hero-img-mobile" alt="RAR Editorial Mobile" class="sm:hidden w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#12040C]/85 via-transparent to-transparent"></div>
+            <div class="absolute bottom-3 start-3 end-3 flex items-center justify-between text-xs">
+              <span class="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-cyan-400/40 text-cyan-200 font-bold tabular-nums">
+                DROP #04 • 7/30 متبقي
+              </span>
+              <span id="drop-timer" class="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white font-bold tabular-nums">
+                04:19:42
+              </span>
+            </div>
+          </div>
+
+          <!-- Editorial Centerpiece -->
+          <div class="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-start space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-400/10 border border-cyan-400/35 text-cyan-200 text-xs font-bold">
+              <span>إصدار محدود • تجربة تسوق ذكية</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-300 animate-pulse"></span>
+            </div>
+
+            <div class="flex items-center gap-3" id="hero-brand-emblem"></div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight text-white">
+              الأناقة خارج حدود الزمن،<br/>
+              <span class="bg-gradient-to-r from-cyan-300 via-teal-200 to-white bg-clip-text text-transparent">
+                حيث تلتقي الذرة بالفخامة ✦
+              </span>
+            </h1>
+
+            <p class="text-sm sm:text-base text-[#CDB8C4] max-w-xl leading-relaxed">
+              منصة أزياء فاخرة تجمع بين القياس الذكي بالذكاء الاصطناعي، المعاينة ثلاثية الأبعاد، بطاقات العضوية الرقمية (VIP / Standard)، وحجز القطع بدفعة مقدمة 50%.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 w-full sm:w-auto pt-1">
+              <button type="button" onclick="navigate('auth')" class="cta-cyan px-7 py-3.5 rounded-2xl text-sm sm:text-base min-w-[160px]">
+                تسجيل الدخول
+              </button>
+              <button type="button" onclick="navigate('auth'); setAuthTab('signup')" class="btn-glass px-7 py-3.5 rounded-2xl text-sm sm:text-base font-bold min-w-[160px]">
+                إنشاء الحساب
+              </button>
+              <button type="button" onclick="navigate('tryon')" class="btn-glass px-5 py-3.5 rounded-2xl text-sm font-bold text-cyan-200 border-cyan-400/35">
+                جرّبي AI Try-On
+              </button>
+            </div>
+
+            <!-- Trust Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 w-full pt-4 border-t border-white/10">
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-1">
+                <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg>
+                <span class="text-[11px] font-bold">تسوقي بأمان</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-1">
+                <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                <span class="text-[11px] font-bold">شحن سريع</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-1">
+                <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+                <span class="text-[11px] font-bold">دفع آمن</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-1">
+                <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1"/><rect x="17" y="13" width="4" height="6" rx="1"/></svg>
+                <span class="text-[11px] font-bold">دعم متواصل</span>
+              </div>
+              <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-white/5 border border-white/10 flex flex-col items-center text-center gap-1">
+                <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.6-.8L12 3z"/></svg>
+                <span class="text-[11px] font-bold">تجربة تسوق مميزة</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Shopping Assistant Onboarding Band -->
+      <div class="space-y-6">
+        <div class="text-center space-y-2">
+          <span class="text-xs font-bold tracking-widest uppercase text-cyan-300">RAR SMART CONCIERGE</span>
+          <h2 class="text-2xl sm:text-3xl font-black">مساعدك الذكي للتسوق — خيارك الأول للتميز</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card p-5 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.2)]">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>
+            </div>
+            <h3 class="font-bold text-base">توجيه المقاس الذكي</h3>
+            <p class="text-xs text-[#CDB8C4] leading-relaxed">تحليل دقيق للطول والوزن وتفضيل القصة لإظهار نسبة التطابق المثالية قبل الطلب.</p>
+          </div>
+
+          <div class="glass-card p-5 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.2)]">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+            </div>
+            <h3 class="font-bold text-base">تجربة افتراضية فورية</h3>
+            <p class="text-xs text-[#CDB8C4] leading-relaxed">عايني القطعة بتقنية Virtual Try-On مع حزمة معايرة ضوئية وتبديل ألوان وإضاءة مباشر.</p>
+          </div>
+
+          <div class="glass-card p-5 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.2)]">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/></svg>
+            </div>
+            <h3 class="font-bold text-base">تنسيق الإطلالات الجاهزة</h3>
+            <p class="text-xs text-[#CDB8C4] leading-relaxed">يقترح لكِ Smart Stylist أطقم متكاملة بنسبة تناسق تصل إلى 96% وحجز بضغطة واحدة.</p>
+          </div>
+
+          <div class="glass-card p-5 space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-cyan-400/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.2)]">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+            </div>
+            <h3 class="font-bold text-base">حجز مرن 50% وعضوية VIP</h3>
+            <p class="text-xs text-[#CDB8C4] leading-relaxed">احجزي قطعتك بدفعة مقدمة 50% مع عداد قفل للسلة لمدة 10 دقائق وبطاقة رقمية مخصصة.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Categories Quick Entry -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <button type="button" onclick="navigate('shop'); selectGender('men')" class="group relative h-56 rounded-3xl overflow-hidden border border-white/15 text-start">
+          <img id="home-men-img" alt="القسم الرجالي" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#12040C]/90 via-[#12040C]/35 to-transparent p-6 flex flex-col justify-end">
+            <span class="text-xs text-cyan-300 font-bold tracking-wider">MEN COLLECTION</span>
+            <h3 class="text-2xl font-black mt-1">القسم الرجالي</h3>
+            <p class="text-xs text-white/75 mt-1">قمصان، بدلات، أحذية جلدية وإكسسوارات فاخرة</p>
+          </div>
+        </button>
+
+        <button type="button" onclick="navigate('shop'); selectGender('women')" class="group relative h-56 rounded-3xl overflow-hidden border border-white/15 text-start">
+          <img id="home-women-img" alt="القسم النسائي" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#12040C]/90 via-[#12040C]/35 to-transparent p-6 flex flex-col justify-end">
+            <span class="text-xs text-cyan-300 font-bold tracking-wider">WOMEN COLLECTION</span>
+            <h3 class="text-2xl font-black mt-1">القسم النسائي</h3>
+            <p class="text-xs text-white/75 mt-1">فساتين سهرة، عبايات حرير، معاطف وحقائب</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: AUTH (SIGN IN / SIGN UP) ==================== -->
+    <section id="view-auth" class="app-view">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch max-w-5xl mx-auto">
+        <!-- Backdrop Image -->
+        <div class="hidden lg:block lg:col-span-6 relative rounded-3xl overflow-hidden border border-white/15">
+          <img id="auth-side-desktop" alt="RAR Sign In" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#12040C]/90 via-[#12040C]/25 to-transparent p-8 flex flex-col justify-end">
+            <span class="font-serif-luxury text-4xl font-bold text-white tracking-wider">RAR</span>
+            <p class="text-sm text-cyan-200 mt-2">وصول حصري للدروبات المحدودة، خزانتك الرقمية، وبطاقات العضوية VIP.</p>
+          </div>
+        </div>
+
+        <!-- Auth Glass Card -->
+        <div class="lg:col-span-6 glass-card p-6 sm:p-8 flex flex-col justify-center">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="font-serif-luxury text-2xl sm:text-3xl font-bold text-white">Welcome Back ♡</h2>
+              <p class="text-xs text-[#CDB8C4] mt-1">سجلي دخولك أو فعّلي بطاقة RAR الرقمية</p>
+            </div>
+            <div class="flex gap-1 p-1 rounded-xl bg-black/35 border border-white/10 text-xs font-bold">
+              <button type="button" id="tab-signin" onclick="setAuthTab('signin')" class="px-3 py-1.5 rounded-lg bg-cyan-400 text-[#06181D]">دخول</button>
+              <button type="button" id="tab-signup" onclick="setAuthTab('signup')" class="px-3 py-1.5 rounded-lg text-white/75">حساب جديد</button>
+            </div>
+          </div>
+
+          <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <div id="signup-name-wrap" class="hidden">
+              <label class="block text-xs font-bold text-white/80 mb-1.5">الاسم الكامل</label>
+              <input type="text" id="auth-name" placeholder="مثال: ريم عبدالله" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-white/80 mb-1.5">Email / Phone / RAR Card Number</label>
+              <input type="text" id="auth-id" value="AT48291" placeholder="AT48291 أو email@domain.com" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm tabular-nums" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-white/80 mb-1.5">Password</label>
+              <div class="relative">
+                <input type="password" id="auth-pass" value="2027" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm" />
+                <button type="button" onclick="togglePass('auth-pass')" class="absolute end-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-cyan-300">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+              <label class="flex items-center gap-2 text-white/75 cursor-pointer">
+                <input type="checkbox" checked class="accent-cyan-400 rounded" />
+                <span>Remember Me</span>
+              </label>
+              <button type="button" onclick="toast('تم إرسال رابط الاستعادة التجريبي لبطاقتك AT48291')" class="text-cyan-300 hover:underline font-bold">
+                Forgot Password?
+              </button>
+            </div>
+
+            <button type="submit" id="auth-submit-btn" class="cta-cyan w-full py-3.5 rounded-xl text-sm">
+              Sign In →
+            </button>
+
+            <button type="button" onclick="toast('تسجيل الدخول عبر Google يعمل بوضع تجريبي محلي ✓'); navigate('shop')" class="btn-glass w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+              <span>G</span>
+              <span>Continue with Google</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SHOP & PRODUCT DETAIL ==================== -->
+    <section id="view-shop" class="app-view space-y-8">
+      <!-- Destination Selector + Search -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold text-cyan-300">اختر وجهتك للأناقة</span>
+          <h2 class="text-2xl sm:text-3xl font-black mt-0.5">متجر RAR الفاخر</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex p-1 rounded-xl bg-black/35 border border-white/10 text-xs font-bold">
+            <button type="button" id="gender-all" onclick="selectGender('all')" class="px-3.5 py-2 rounded-lg bg-cyan-400 text-[#06181D]">الكل</button>
+            <button type="button" id="gender-women" onclick="selectGender('women')" class="px-3.5 py-2 rounded-lg text-white/75">القسم النسائي</button>
+            <button type="button" id="gender-men" onclick="selectGender('men')" class="px-3.5 py-2 rounded-lg text-white/75">القسم الرجالي</button>
+          </div>
+          <input type="search" id="shop-search" oninput="renderProducts()" placeholder="ابحث عن الأناقة..." class="px-4 py-2 rounded-xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm w-full sm:w-56" />
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Featured Product Detail Panel -->
+      <div id="product-detail-panel" class="glass-card p-5 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
+          <div>
+            <span class="text-xs text-cyan-300 font-bold">تفاصيل المنتج • مع المختبر والتجربة</span>
+            <h3 id="pd-title" class="text-2xl font-black mt-0.5">معطف صوف كشمير فاخر - RAR</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleWishlist()" id="pd-wish-btn" class="btn-glass px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+              <span>♡</span>
+              <span>نبهني عند التوفر</span>
+            </button>
+            <button type="button" onclick="toggle360()" id="pd-360-btn" class="btn-glass px-3 py-2 rounded-xl text-xs font-bold text-cyan-200">
+              360° Showcase
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Interactive Viewer -->
+          <div class="lg:col-span-6 space-y-3">
+            <div class="relative rounded-2xl overflow-hidden border border-white/15 aspect-[4/3] bg-black/40 cursor-grab active:cursor-grabbing" id="pd-viewer-box">
+              <img id="pd-img" alt="Product Preview" class="w-full h-full object-cover lighting-target transition-transform duration-300" />
+              <div class="absolute top-3 start-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur border border-cyan-400/40 text-cyan-200 text-[11px] font-bold tabular-nums" id="pd-angle-pill">
+                زاوية العرض: 0°
+              </div>
+              <div class="absolute top-3 end-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur border border-white/15 text-white text-[11px] font-bold tabular-nums">
+                7/30 متبقي
+              </div>
+            </div>
+
+            <!-- Live Occasion & Lighting Simulator -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs text-white/70 font-bold">محاكاة الإضاءة:</span>
+              <button type="button" onclick="setLighting('evening', this)" class="light-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-400 text-[#06181D]">سهرة مسائية</button>
+              <button type="button" onclick="setLighting('studio', this)" class="light-btn px-3 py-1.5 rounded-lg text-xs font-bold btn-glass">إضاءة استوديو</button>
+              <button type="button" onclick="setLighting('daylight', this)" class="light-btn px-3 py-1.5 rounded-lg text-xs font-bold btn-glass">ضوء نهار طبيعي</button>
+            </div>
+          </div>
+
+          <!-- Specs, Deposit Toggle, Fabric Lab, Size Twin -->
+          <div class="lg:col-span-6 space-y-5">
+            <!-- Price & 50% Deposit Toggle -->
+            <div class="p-4 rounded-2xl bg-black/35 border border-white/12 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-white/70 font-bold">السعر الإجمالي</span>
+                <span id="pd-price-full" class="text-2xl font-black tabular-nums">1,250 SAR</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/45 border border-white/10 text-xs font-bold">
+                <button type="button" id="pay-deposit-btn" onclick="setPayMode('deposit')" class="py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-teal-300 text-[#06181D] tabular-nums">
+                  دفعة مقدمة 50% (625 SAR)
+                </button>
+                <button type="button" id="pay-full-btn" onclick="setPayMode('full')" class="py-2 rounded-lg text-white/75 tabular-nums">
+                  دفع كامل (1,250 SAR)
+                </button>
+              </div>
+            </div>
+
+            <!-- Size & Color -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <span class="block text-xs font-bold text-white/75 mb-2">اختر المقاس</span>
+                <div class="flex gap-2" id="pd-sizes">
+                  <button type="button" onclick="pickSize('S', this)" class="size-chip flex-1 py-2 rounded-xl btn-glass text-xs font-bold">S</button>
+                  <button type="button" onclick="pickSize('M', this)" class="size-chip flex-1 py-2 rounded-xl bg-cyan-400 text-[#06181D] text-xs font-bold">M</button>
+                  <button type="button" onclick="pickSize('L', this)" class="size-chip flex-1 py-2 rounded-xl btn-glass text-xs font-bold">L</button>
+                  <button type="button" onclick="pickSize('XL', this)" class="size-chip flex-1 py-2 rounded-xl btn-glass text-xs font-bold">XL</button>
+                </div>
+              </div>
+
+              <div>
+                <span class="block text-xs font-bold text-white/75 mb-2">اختر اللون</span>
+                <div class="flex gap-2.5 items-center pt-1">
+                  <button type="button" onclick="pickColor('عنابي ملكي', this)" class="color-chip w-8 h-8 rounded-full bg-[#470C28] ring-2 ring-cyan-300"></button>
+                  <button type="button" onclick="pickColor('أسود فاحم', this)" class="color-chip w-8 h-8 rounded-full bg-[#151518] border border-white/30"></button>
+                  <button type="button" onclick="pickColor('تركوازي داكن', this)" class="color-chip w-8 h-8 rounded-full bg-[#115E6B] border border-white/30"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Smart Size Confidence Twin -->
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-cyan-200">توأم المقاس الذكي</span>
+                <span id="size-twin-result" class="text-white tabular-nums">المقاس المقترح: M (97%)</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-[11px]">
+                <label class="space-y-1">
+                  <span class="text-white/70">الطول: <b id="twin-h-val" class="tabular-nums">168</b> سم</span>
+                  <input type="range" min="150" max="195" value="168" oninput="updateSizeTwin(this.value, null)" class="w-full accent-cyan-400" />
+                </label>
+                <label class="space-y-1">
+                  <span class="text-white/70">الوزن: <b id="twin-w-val" class="tabular-nums">62</b> كجم</span>
+                  <input type="range" min="45" max="115" value="62" oninput="updateSizeTwin(null, this.value)" class="w-full accent-cyan-400" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Interactive Fabric & Care Lab -->
+            <div class="p-4 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-cyan-200">مختبر الخامات والعناية</div>
+                <div class="text-xs text-white/75 mt-0.5">صوف كشمير فاخر • وزن 340 GSM • تهوية عالية</div>
+                <div class="text-[11px] text-[#CDB8C4] mt-1">تنظيف جاف فقط • حفظ على شماعة مبطنة</div>
+              </div>
+              <button type="button" onclick="toast('تم تفعيل عدسة فحص نسيج الكشمير — خامة طبيعية 100%')" class="btn-glass px-3 py-2 rounded-xl text-xs font-bold shrink-0">فحص</button>
+            </div>
+
+            <button type="button" onclick="addCurrentToBag()" id="pd-add-btn" class="cta-cyan w-full py-3.5 rounded-2xl text-sm tabular-nums">
+              أضف إلى الحقيبة • 625 SAR
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: AI VIRTUAL TRY-ON ==================== -->
+    <section id="view-tryon" class="app-view space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-cyan-300">RAR AI VIRTUAL TRY-ON</span>
+          <h2 class="text-2xl sm:text-3xl font-black">غرفة القياس الذكية وتنسيق الإطلالات</h2>
+        </div>
+        <div class="flex gap-1.5 text-xs font-bold" id="tryon-steps-nav">
+          <button type="button" onclick="setTryOnStep(1)" class="tstep-btn px-3 py-1.5 rounded-lg bg-cyan-400 text-[#06181D]">01 الصورة</button>
+          <button type="button" onclick="setTryOnStep(2)" class="tstep-btn px-3 py-1.5 rounded-lg btn-glass">02 القطعة</button>
+          <button type="button" onclick="setTryOnStep(3)" class="tstep-btn px-3 py-1.5 rounded-lg btn-glass">03 المعاينة</button>
+          <button type="button" onclick="setTryOnStep(4)" class="tstep-btn px-3 py-1.5 rounded-lg btn-glass">04 الطقم</button>
+        </div>
+      </div>
+
+      <div class="glass-card p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Preview Frame -->
+        <div class="lg:col-span-5 relative rounded-2xl overflow-hidden border border-cyan-400/35 aspect-[3/4] bg-[#160510]">
+          <img id="tryon-preview-img" alt="Virtual Try-On Preview" class="w-full h-full object-cover lighting-target" />
+          <div class="scan-beam"></div>
+          <div class="absolute top-3 start-3 flex flex-col gap-1.5">
+            <span class="px-3 py-1 rounded-full bg-black/65 backdrop-blur border border-cyan-400/50 text-cyan-200 text-xs font-bold tabular-nums">
+              مطابقة القياس الذكي: 98%
+            </span>
+            <span class="px-3 py-1 rounded-full bg-black/65 backdrop-blur border border-white/15 text-white text-[11px] font-bold">
+              محاكاة فورية
+            </span>
+          </div>
+          <div class="absolute bottom-3 start-3 end-3 flex items-center justify-between gap-2">
+            <button type="button" onclick="saveLookToWardrobe()" class="btn-glass px-3 py-2 rounded-xl text-xs font-bold">حفظ في خزانتي</button>
+            <button type="button" onclick="toast('تم نسخ رابط الإطلالة للمشاركة ✓')" class="btn-glass px-3 py-2 rounded-xl text-xs font-bold">مشاركة</button>
+          </div>
+        </div>
+
+        <!-- Step Controls -->
+        <div class="lg:col-span-7 space-y-5">
+          <div id="tryon-panel-1" class="tryon-panel space-y-4">
+            <h3 class="text-xl font-black">الخطوة 01: اختر صورتك أو نموذج العرض</h3>
+            <p class="text-sm text-[#CDB8C4]">ارفع صورة شخصية (تُعالج محلياً داخل المتصفح دون رفع لأي سيرفر) أو اختر نموذج عرض جاهز.</p>
+            <div class="flex flex-wrap gap-3">
+              <label class="cta-cyan px-5 py-3 rounded-xl text-sm cursor-pointer">
+                رفع صورة
+                <input type="file" accept="image/*" class="hidden" onchange="handleTryOnUpload(event)" />
+              </label>
+              <button type="button" onclick="setTryOnStep(2)" class="btn-glass px-5 py-3 rounded-xl text-sm font-bold">متابعة باختيار القطعة →</button>
+            </div>
+          </div>
+
+          <div id="tryon-panel-2" class="tryon-panel hidden space-y-4">
+            <h3 class="text-xl font-black">الخطوة 02: اختر قطعة للقياس الافتراضي</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="selectTryOnGarment('معطف صوف كشمير - RAR', 1250); setTryOnStep(3)" class="p-3.5 rounded-xl bg-white/5 border border-cyan-400/35 text-start hover:bg-cyan-400/10 transition">
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 font-bold">VIRTUAL TRY-ON</span>
+                <div class="font-bold text-sm mt-2">معطف صوف كشمير</div>
+                <div class="text-xs text-white/70 tabular-nums">1,250 SAR</div>
+              </button>
+              <button type="button" onclick="selectTryOnGarment('عباية حرير ملكي - RAR', 980); setTryOnStep(3)" class="p-3.5 rounded-xl bg-white/5 border border-white/15 text-start hover:border-cyan-400/45 transition">
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 font-bold">VIRTUAL TRY-ON</span>
+                <div class="font-bold text-sm mt-2">عباية حرير ملكي</div>
+                <div class="text-xs text-white/70 tabular-nums">980 SAR</div>
+              </button>
+            </div>
+          </div>
+
+          <div id="tryon-panel-3" class="tryon-panel hidden space-y-4">
+            <h3 class="text-xl font-black">الخطوة 03: المعاينة الفورية وتبديل الإضاءة</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="setLighting('evening', this)" class="px-3.5 py-2 rounded-xl text-xs font-bold btn-glass">سهرة مسائية</button>
+              <button type="button" onclick="setLighting('studio', this)" class="px-3.5 py-2 rounded-xl text-xs font-bold btn-glass">إضاءة استوديو</button>
+              <button type="button" onclick="setLighting('daylight', this)" class="px-3.5 py-2 rounded-xl text-xs font-bold btn-glass">ضوء نهار</button>
+            </div>
+            <div class="flex gap-3">
+              <button type="button" onclick="addCurrentToBag()" class="cta-cyan px-6 py-3 rounded-xl text-sm">أضف للحقيبة</button>
+              <button type="button" onclick="setTryOnStep(4)" class="btn-glass px-5 py-3 rounded-xl text-sm font-bold text-cyan-200">عرض تنسيق Smart Stylist</button>
+            </div>
+          </div>
+
+          <div id="tryon-panel-4" class="tryon-panel hidden space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xl font-black">الخطوة 04: تنسيق Smart Stylist</h3>
+              <span class="px-3 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/45 text-cyan-200 text-xs font-black tabular-nums">
+                نسبة تناسق الطقم: 96%
+              </span>
+            </div>
+            <div class="space-y-2.5 text-sm">
+              <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                <span>معطف صوف كشمير - RAR</span><span class="tabular-nums text-cyan-200 font-bold">1,250 SAR</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+                <span>حقيبة جلدية ميني - إصدار خاص</span><span class="tabular-nums text-cyan-200 font-bold">540 SAR</span>
+              </div>
+            </div>
+            <button type="button" onclick="bookFullOutfit()" class="cta-cyan w-full py-3.5 rounded-xl text-sm tabular-nums">
+              حجز الطقم المتكامل بدفعة 50% (895 SAR)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: DIGITAL WARDROBE ==================== -->
+    <section id="view-wardrobe" class="app-view space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-cyan-300">DIGITAL WARDROBE</span>
+          <h2 class="text-2xl sm:text-3xl font-black">خزانتي الرقمية</h2>
+        </div>
+        <button type="button" onclick="navigate('tryon')" class="cta-cyan px-4 py-2 rounded-xl text-xs">إضافة إطلالة جديدة</button>
+      </div>
+      <div id="wardrobe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW: DROP VAULT REPLAY ==================== -->
+    <section id="view-vault" class="app-view space-y-6">
+      <div>
+        <span class="text-xs font-bold text-cyan-300">LIMITED DROPS ARCHIVE</span>
+        <h2 class="text-2xl sm:text-3xl font-black">أرشيف الدروبات السابقة</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-card p-5 space-y-2">
+          <div class="flex justify-between text-xs font-bold text-cyan-300 tabular-nums"><span>DROP #04 (نشط)</span><span>7/30 متبقي</span></div>
+          <h3 class="font-bold text-lg">مجموعة البرغندي الحريري</h3>
+          <p class="text-xs text-[#CDB8C4]">إصدار محدود مرقم بشهادة أصالة QR.</p>
+          <button type="button" onclick="navigate('shop')" class="cta-cyan w-full py-2.5 rounded-xl text-xs mt-2">تسوّق الإصدار</button>
+        </div>
+        <div class="glass-card p-5 space-y-2 opacity-90">
+          <div class="flex justify-between text-xs font-bold text-white/60 tabular-nums"><span>DROP #03 (مغلق)</span><span>25/25 نفد</span></div>
+          <h3 class="font-bold text-lg">ليالي الكشمير الملكية</h3>
+          <p class="text-xs text-[#CDB8C4]">متاح لطلب إعادة التوفير لأعضاء VIP.</p>
+          <button type="button" onclick="toast('تم تسجيل طلب إعادة التوفير للأعضاء VIP ✓')" class="btn-glass w-full py-2.5 rounded-xl text-xs mt-2">طلب إعادة توفر (VIP)</button>
+        </div>
+        <div class="glass-card p-5 space-y-2 opacity-90">
+          <div class="flex justify-between text-xs font-bold text-white/60 tabular-nums"><span>DROP #02 (مغلق)</span><span>20/20 نفد</span></div>
+          <h3 class="font-bold text-lg">إصدار السهرة الأيقوني</h3>
+          <p class="text-xs text-[#CDB8C4]">قطع مرقمة من #01 إلى #20.</p>
+          <button type="button" onclick="toast('تمت إضافة الدروب إلى قائمة المراقبة ✓')" class="btn-glass w-full py-2.5 rounded-xl text-xs mt-2">نبهني عند التوفر</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ABOUT ==================== -->
+    <section id="view-about" class="app-view">
+      <div class="glass-card p-6 sm:p-10 max-w-3xl mx-auto text-center space-y-4">
+        <span class="font-serif-luxury text-4xl font-bold text-white tracking-widest">RAR</span>
+        <h2 class="text-2xl font-black">فلسفة الأناقة الذكية</h2>
+        <p class="text-sm text-[#CDB8C4] leading-relaxed">
+          صُممت منصة RAR لتجمع بين الفخامة الحسية للحرير البرغندي والتقنيات الذكية للقياس الافتراضي، بطاقات العضوية الرقمية (Standard & VIP)، ونظام الحجز المرن بدفعة مقدمة 50% — بالكامل على معمارية مجانية وسريعة داخل المتصفح.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Creative Footer -->
+  <footer class="relative z-10 border-t border-white/10 bg-[#0D0208]/90 backdrop-blur-xl mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
+      <div class="space-y-3">
+        <div class="font-serif-luxury text-2xl font-bold tracking-widest text-white">RAR</div>
+        <p class="text-[#CDB8C4] leading-relaxed">الأناقة خارج حدود الزمن، حيث تلتقي الذرة بالفخامة.</p>
+      </div>
+      <div class="space-y-2">
+        <div class="font-bold text-white text-sm">روابط سريعة</div>
+        <button type="button" onclick="navigate('shop')" class="block text-[#CDB8C4] hover:text-cyan-300">المتجر الفاخر</button>
+        <button type="button" onclick="navigate('tryon')" class="block text-[#CDB8C4] hover:text-cyan-300">AI Virtual Try-On</button>
+        <button type="button" onclick="openPassModal()" class="block text-[#CDB8C4] hover:text-cyan-300">بطاقات VIP & Standard</button>
+      </div>
+      <div class="space-y-2">
+        <div class="font-bold text-white text-sm">الضمان والثقة</div>
+        <div class="text-[#CDB8C4]">حجز 50% مرن • شهادة أصالة QR</div>
+        <div class="text-[#CDB8C4]">شحن سريع ومؤمن • دعم متواصل</div>
+      </div>
+      <div class="space-y-2">
+        <div class="font-bold text-white text-sm">السياسات</div>
+        <button type="button" onclick="toast('سياسة الاستبدال: خلال 7 أيام للقطع غير المستخدمة.')" class="block text-[#CDB8C4] hover:text-cyan-300">الاستبدال والاسترجاع</button>
+        <button type="button" onclick="toast('جميع البيانات تُحفظ محلياً داخل متصفحك.')" class="block text-[#CDB8C4] hover:text-cyan-300">الخصوصية والأمان</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: VIP & STANDARD PASS (3D FLIP) ==================== -->
+  <div id="pass-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="glass-card w-full max-w-lg p-5 sm:p-6 space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black">نظام بطاقات العضوية الرقمية</h3>
+          <p class="text-xs text-[#CDB8C4]">اضغط على البطاقة لقلبها 180° وإظهار رمز QR</p>
+        </div>
+        <button type="button" onclick="closePassModal()" class="btn-glass w-9 h-9 rounded-xl font-bold">✕</button>
+      </div>
+
+      <!-- Tier Switch -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/40 border border-white/10 text-xs font-bold">
+        <button type="button" id="tier-vip" onclick="setPassTier('VIP')" class="py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-teal-300 text-[#06181D]">VIP Pass</button>
+        <button type="button" id="tier-std" onclick="setPassTier('STANDARD')" class="py-2 rounded-lg text-white/75">Standard Pass</button>
+      </div>
+
+      <!-- 3D Dual-Sided Card -->
+      <div class="card-3d-scene" onclick="this.querySelector('.card-3d-inner').classList.toggle('is-flipped')">
+        <div class="card-3d-inner" id="pass-3d-card">
+          <div class="card-face card-face-front p-5 flex flex-col justify-between">
+            <div class="card-sheen"></div>
+            <div class="flex items-center justify-between relative z-10">
+              <span class="font-serif-luxury text-2xl font-bold tracking-widest text-white">RAR</span>
+              <span id="pass-tier-badge" class="px-2.5 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/60 text-cyan-200 text-[10px] font-black">VIP ACCESS</span>
+            </div>
+            <div class="relative z-10">
+              <div class="text-[10px] tracking-[0.2em] text-white/60">SINGLE-USE DROP PASS</div>
+              <div id="pass-card-num" class="text-2xl font-black text-cyan-200 tracking-widest tabular-nums mt-1">AT48291</div>
+            </div>
+            <div class="flex items-center justify-between text-xs relative z-10">
+              <span class="font-bold text-white">RAR Member</span>
+              <span class="text-cyan-300 font-bold">انقر للقلب ↻</span>
+            </div>
+          </div>
+
+          <div class="card-face card-face-back p-5 flex flex-col items-center justify-center text-center gap-2">
+            <div class="w-24 h-24 rounded-xl bg-white p-2 flex items-center justify-center" id="pass-qr-svg"></div>
+            <div class="text-xs font-bold text-cyan-200 tabular-nums">QR PAYLOAD: RAR-VIP-AT48291</div>
+            <div class="text-[11px] text-white/65">صالحة للاستخدام لمرة واحدة لدروب محدود</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Verification -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input type="text" id="verify-card-input" placeholder="رقم البطاقة (AT48291)" class="px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 focus:border-cyan-400 outline-none text-xs tabular-nums" />
+        <button type="button" onclick="verifyPass()" class="cta-cyan py-2.5 rounded-xl text-xs">التحقق من البطاقة / QR</button>
+      </div>
+      <div class="flex items-center justify-between text-[11px]">
+        <button type="button" onclick="toast('تم إنشاء بطاقة هدية/دعوة لمرة واحدة ونسخ رمزها ✓')" class="text-cyan-300 font-bold hover:underline">إنشاء بطاقة دعوة هدية</button>
+        <button type="button" onclick="resetPassDemo()" class="text-white/60 hover:text-white">إعادة ضبط تجريبية (QA)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER: SHOPPING BAG ==================== -->
+  <div id="bag-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/65 backdrop-blur-sm">
+    <div class="w-full max-w-md h-full bg-[#160510]/95 border-s border-white/15 flex flex-col p-5 overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 class="text-lg font-black">حقيبة التسوق</h3>
+        <button type="button" onclick="closeBag()" class="btn-glass w-9 h-9 rounded-xl font-bold">✕</button>
+      </div>
+
+      <!-- 10-Min Cart Lock Progress -->
+      <div class="my-4 p-3 rounded-xl bg-cyan-400/10 border border-cyan-400/30 space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-cyan-200">تم حجز القطعة مؤقتاً لمدة 10 دقائق</span>
+          <span id="cart-lock-time" class="tabular-nums text-white">10:00</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="cart-lock-bar" class="h-full w-full bg-gradient-to-r from-cyan-400 to-teal-300 transition-all duration-1000"></div>
+        </div>
+      </div>
+
+      <div id="bag-items-list" class="flex-1 space-y-3 text-sm"></div>
+
+      <!-- Luxury Gifting -->
+      <label class="my-4 p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between cursor-pointer text-xs">
+        <span>تغليف وإهداء فاخر + بطاقة QR</span>
+        <input type="checkbox" id="gift-toggle" onchange="renderBag()" class="accent-cyan-400 w-4 h-4" />
+      </label>
+
+      <!-- Deposit Split Calculator -->
+      <div class="p-4 rounded-2xl bg-black/45 border border-white/12 space-y-2 text-xs">
+        <div class="flex justify-between"><span>الدفعة المقدمة الآن (50%)</span><b id="calc-deposit" class="text-cyan-300 tabular-nums">0 SAR</b></div>
+        <div class="flex justify-between text-white/70"><span>المبلغ المتبقي عند الاستلام (50%)</span><b id="calc-rest" class="tabular-nums">0 SAR</b></div>
+        <div class="flex justify-between text-white/70"><span>شحن سريع ومؤمن</span><b class="text-cyan-200">مجاني (VIP)</b></div>
+      </div>
+
+      <button type="button" onclick="confirmWhatsAppOrder()" class="cta-cyan w-full py-3.5 rounded-xl text-sm mt-4">
+        تأكيد الطلب عبر الواتساب
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: COMMAND PALETTE (⌘K) ==================== -->
+  <div id="palette-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-24 bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-md p-4 space-y-3">
+      <input type="text" placeholder="انتقل سريعاً... (VIP, AI Try-On, خزانتي, الحقيبة)" oninput="filterPalette(this.value)" class="w-full px-4 py-3 rounded-xl bg-black/50 border border-cyan-400/40 outline-none text-sm" />
+      <div id="palette-list" class="space-y-1.5 text-sm">
+        <button type="button" onclick="closePalette(); openPassModal()" class="w-full text-start px-3 py-2.5 rounded-xl hover:bg-cyan-400/15">بطاقات العضوية VIP / Standard</button>
+        <button type="button" onclick="closePalette(); navigate('tryon')" class="w-full text-start px-3 py-2.5 rounded-xl hover:bg-cyan-400/15">AI Virtual Try-On</button>
+        <button type="button" onclick="closePalette(); openBag()" class="w-full text-start px-3 py-2.5 rounded-xl hover:bg-cyan-400/15">حقيبة الحجز (50% Deposit)</button>
+        <button type="button" onclick="closePalette(); navigate('wardrobe')" class="w-full text-start px-3 py-2.5 rounded-xl hover:bg-cyan-400/15">خزانتي الرقمية</button>
+      </div>
+      <button type="button" onclick="closePalette()" class="w-full text-center text-xs text-white/50 pt-1">ESC للإغلاق</button>
+    </div>
+  </div>
+
+  <!-- Floating Private Concierge Button -->
+  <button type="button" onclick="toast('مساعد RAR الشخصي جاهز! يمكنك سؤاله عن المقاسات أو تنسيق الألوان.')" class="fixed bottom-5 end-5 z-40 w-13 h-13 p-3.5 rounded-full cta-cyan shadow-2xl" title="Private Concierge">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L4 20l1-4.2A8.5 8.5 0 1 1 21 11.5z"/></svg>
+  </button>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-20 start-1/2 -translate-x-1/2 z-[120] px-5 py-3 rounded-2xl bg-[#0C2630]/95 border border-cyan-400/60 text-cyan-100 text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <script>
+    // Centralized GitHub Media Assets (exact casing & relative paths)
+    const MEDIA = {
+      homeDesktop: "./home_desktop.jpg",
+      homeMobile: "./home_mobaile.jpg",
+      authDesktop: "./auth_desktop.jpg",
+      authMobile: "./auth_mobaile.jpg"
+    };
+
+    const PRODUCTS = [
+      { id: "p1", title: "معطف صوف كشمير فاخر - RAR", gender: "women", price: 1250, img: MEDIA.authDesktop, left: 7, total: 30 },
+      { id: "p2", title: "عباية حرير ملكي مطرزة", gender: "women", price: 980, img: MEDIA.homeMobile, left: 4, total: 20 },
+      { id: "p3", title: "بدلة رسمية بليزر برغندي", gender: "men", price: 1450, img: MEDIA.authMobile, left: 9, total: 30 },
+      { id: "p4", title: "قميص سهرة كتان إيطالي", gender: "men", price: 640, img: MEDIA.homeDesktop, left: 12, total: 40 }
+    ];
+
+    const state = {
+      gender: "all",
+      payMode: "deposit",
+      size: "M",
+      color: "عنابي ملكي",
+      height: 168,
+      weight: 62,
+      selectedProduct: PRODUCTS[0],
+      bag: JSON.parse(localStorage.getItem("rar_bag_v2") || "[]"),
+      wardrobe: JSON.parse(localStorage.getItem("rar_wardrobe_v2") || '[{"title":"معطف صوف كشمير فاخر","match":"98%","img":"./auth_desktop.jpg"}]'),
+      angle: 0,
+      lockSeconds: 600,
+      passTier: "VIP"
+    };
+
+    const FALLBACK_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='700'>
+        <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+          <stop offset='0%' stop-color='#470C28'/><stop offset='55%' stop-color='#2B081B'/><stop offset='100%' stop-color='#0E3442'/>
+        </linearGradient></defs>
+        <rect width='100%' height='100%' fill='url(#g)'/>
+        <text x='50%' y='48%' text-anchor='middle' fill='#E2E8F0' font-family='Georgia,serif' font-size='56' font-weight='bold'>RAR</text>
+        <text x='50%' y='56%' text-anchor='middle' fill='#22D3EE' font-family='sans-serif' font-size='16'>LUXURY COLLECTION</text>
+      </svg>`
+    );
+
+    function applySafeImg(el, src) {
+      if (!el) return;
+      el.src = src;
+      el.onerror = () => { el.src = FALLBACK_SVG; };
+    }
+
+    function createBrandSvg(w = 130) {
+      return `<svg width="${w}" height="${w * 0.62}" viewBox="0 0 180 110" fill="none">
+        <path d="M58 40C58 18 122 18 122 40" stroke="#22D3EE" stroke-width="3" stroke-linecap="round"/>
+        <path d="M22 72C42 98 138 98 158 72" stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+        <text x="90" y="68" text-anchor="middle" fill="#F8FAFC" font-family="Playfair Display, Georgia, serif" font-size="44" font-weight="800" letter-spacing="4">RAR</text>
+        <path class="star-pulse" d="M148 26l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" fill="#67E8F9"/>
+      </svg>`;
+    }
+
+    function createQrSvg() {
+      return `<svg viewBox="0 0 60 60" class="w-full h-full">
+        <rect x="2" y="2" width="18" height="18" fill="#12040C"/><rect x="6" y="6" width="10" height="10" fill="#fff"/>
+        <rect x="40" y="2" width="18" height="18" fill="#12040C"/><rect x="44" y="6" width="10" height="10" fill="#fff"/>
+        <rect x="2" y="40" width="18" height="18" fill="#12040C"/><rect x="6" y="44" width="10" height="10" fill="#fff"/>
+        <rect x="26" y="10" width="6" height="6" fill="#12040C"/><rect x="24" y="24" width="12" height="12" fill="#06B6D4"/>
+        <rect x="40" y="28" width="8" height="8" fill="#12040C"/><rect x="28" y="44" width="10" height="10" fill="#12040C"/>
+      </svg>`;
+    }
+
+    let toastTimer;
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "pointer-events-none");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("opacity-0", "pointer-events-none"), 2800);
+    }
+
+    function hideSplash() {
+      document.getElementById("splash-screen").classList.add("is-hidden");
+    }
+
+    function navigate(viewId) {
+      document.querySelectorAll(".app-view").forEach(v => v.classList.remove("is-active"));
+      const target = document.getElementById("view-" + viewId);
+      if (target) target.classList.add("is-active");
+      document.querySelectorAll(".nav-link").forEach(btn => {
+        btn.classList.toggle("is-active", btn.dataset.nav === viewId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleDir() {
+      const html = document.documentElement;
+      const isRtl = html.dir === "rtl";
+      html.dir = isRtl ? "ltr" : "rtl";
+      html.lang = isRtl ? "en" : "ar";
+      document.getElementById("dir-btn").textContent = isRtl ? "AR" : "EN";
+    }
+
+    function togglePerf() {
+      document.body.classList.toggle("perf-balanced");
+      const btn = document.getElementById("perf-btn");
+      btn.textContent = document.body.classList.contains("perf-balanced") ? "Balanced Silk" : "Ultra 3D";
+    }
+
+    function setAuthTab(tab) {
+      const isUp = tab === "signup";
+      document.getElementById("signup-name-wrap").classList.toggle("hidden", !isUp);
+      document.getElementById("auth-submit-btn").textContent = isUp ? "إنشاء الحساب وإصدار البطاقة →" : "Sign In →";
+      document.getElementById("tab-signin").className = !isUp ? "px-3 py-1.5 rounded-lg bg-cyan-400 text-[#06181D]" : "px-3 py-1.5 rounded-lg text-white/75";
+      document.getElementById("tab-signup").className = isUp ? "px-3 py-1.5 rounded-lg bg-cyan-400 text-[#06181D]" : "px-3 py-1.5 rounded-lg text-white/75";
+    }
+
+    function togglePass(id) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      toast("مرحباً بك في RAR ✓ تم تفعيل جلستك بنجاح");
+      navigate("shop");
+    }
+
+    function selectGender(g) {
+      state.gender = g;
+      ["all", "women", "men"].forEach(k => {
+        const b = document.getElementById("gender-" + k);
+        if (b) b.className = k === g ? "px-3.5 py-2 rounded-lg bg-cyan-400 text-[#06181D]" : "px-3.5 py-2 rounded-lg text-white/75";
+      });
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById("shop-search")?.value || "").trim().toLowerCase();
+      const grid = document.getElementById("products-grid");
+      const list = PRODUCTS.filter(p => (state.gender === "all" || p.gender === state.gender) && (!q || p.title.toLowerCase().includes(q)));
+      grid.innerHTML = list.map(p => `
+        <button type="button" onclick="openProduct('${p.id}')" class="glass-card overflow-hidden text-start group">
+          <div class="relative aspect-[4/3] overflow-hidden">
+            <img src="${p.img}" onerror="this.src='${FALLBACK_SVG}'" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500"/>
+            <span class="absolute top-2.5 end-2.5 px-2.5 py-0.5 rounded-full bg-black/65 text-cyan-200 text-[10px] font-bold tabular-nums">${p.left}/${p.total} متبقي</span>
+          </div>
+          <div class="p-3.5 space-y-1">
+            <div class="font-bold text-sm truncate">${p.title}</div>
+            <div class="text-xs text-cyan-300 font-black tabular-nums">${p.price.toLocaleString()} SAR</div>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function openProduct(id) {
+      const p = PRODUCTS.find(x => x.id === id) || PRODUCTS[0];
+      state.selectedProduct = p;
+      document.getElementById("pd-title").textContent = p.title;
+      document.getElementById("pd-price-full").textContent = p.price.toLocaleString() + " SAR";
+      applySafeImg(document.getElementById("pd-img"), p.img);
+      updatePayButtons();
+      document.getElementById("product-detail-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function setPayMode(mode) {
+      state.payMode = mode;
+      updatePayButtons();
+    }
+
+    function updatePayButtons() {
+      const price = state.selectedProduct.price;
+      const dep = Math.round(price / 2);
+      const isDep = state.payMode === "deposit";
+      document.getElementById("pay-deposit-btn").textContent = `دفعة مقدمة 50% (${dep.toLocaleString()} SAR)`;
+      document.getElementById("pay-full-btn").textContent = `دفع كامل (${price.toLocaleString()} SAR)`;
+      document.getElementById("pay-deposit-btn").className = isDep ? "py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-teal-300 text-[#06181D] tabular-nums" : "py-2 rounded-lg text-white/75 tabular-nums";
+      document.getElementById("pay-full-btn").className = !isDep ? "py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-teal-300 text-[#06181D] tabular-nums" : "py-2 rounded-lg text-white/75 tabular-nums";
+      document.getElementById("pd-add-btn").textContent = `أضف إلى الحقيبة • ${(isDep ? dep : price).toLocaleString()} SAR`;
+    }
+
+    function pickSize(s, el) {
+      state.size = s;
+      document.querySelectorAll(".size-chip").forEach(b => b.className = "size-chip flex-1 py-2 rounded-xl btn-glass text-xs font-bold");
+      el.className = "size-chip flex-1 py-2 rounded-xl bg-cyan-400 text-[#06181D] text-xs font-bold";
+    }
+
+    function pickColor(c, el) {
+      state.color = c;
+      document.querySelectorAll(".color-chip").forEach(b => b.classList.remove("ring-2", "ring-cyan-300"));
+      el.classList.add("ring-2", "ring-cyan-300");
+    }
+
+    function updateSizeTwin(h, w) {
+      if (h !== null) state.height = Number(h);
+      if (w !== null) state.weight = Number(w);
+      document.getElementById("twin-h-val").textContent = state.height;
+      document.getElementById("twin-w-val").textContent = state.weight;
+      const bmi = state.weight / ((state.height / 100) ** 2);
+      const rec = bmi < 20 ? "S" : bmi < 24.5 ? "M" : bmi < 28 ? "L" : "XL";
+      document.getElementById("size-twin-result").textContent = `المقاس المقترح: ${rec} (97%)`;
+    }
+
+    function setLighting(mode, btn) {
+      const map = {
+        evening: "brightness(0.92) contrast(1.08) saturate(1.12)",
+        studio: "brightness(1.08) contrast(1.04) saturate(1.02)",
+        daylight: "brightness(1.14) contrast(0.98) saturate(0.96)"
+      };
+      document.documentElement.style.setProperty("--light-filter", map[mode] || map.evening);
+      toast("تم تحديث محاكاة الإضاءة ✓");
+    }
+
+    function toggle360() {
+      state.angle = (state.angle + 45) % 360;
+      document.getElementById("pd-img").style.transform = `scale(1.04) rotateY(${state.angle > 180 ? 12 : -12}deg)`;
+      document.getElementById("pd-angle-pill").textContent = `زاوية العرض: ${state.angle}°`;
+    }
+
+    function toggleWishlist() {
+      toast("تم تفعيل تنبيه التوفر والسعر (نبهني عند التوفر) ♡");
+    }
+
+    function addCurrentToBag() {
+      state.bag.push({ ...state.selectedProduct, size: state.size, color: state.color });
+      localStorage.setItem("rar_bag_v2", JSON.stringify(state.bag));
+      updateBagBadge();
+      renderBag();
+      toast("تمت الإضافة إلى الحقيبة مع قفل حجز لمدة 10 دقائق ✓");
+      openBag();
+    }
+
+    function bookFullOutfit() {
+      state.bag.push({ title: "طقم RAR المتكامل (معطف + حقيبة)", price: 1790, size: state.size, color: state.color });
+      localStorage.setItem("rar_bag_v2", JSON.stringify(state.bag));
+      updateBagBadge();
+      renderBag();
+      openBag();
+    }
+
+    function updateBagBadge() {
+      document.getElementById("bag-badge").textContent = state.bag.length;
+    }
+
+    function openBag() {
+      document.getElementById("bag-drawer").classList.remove("hidden");
+      document.getElementById("bag-drawer").classList.add("flex");
+      renderBag();
+    }
+    function closeBag() {
+      document.getElementById("bag-drawer").classList.add("hidden");
+      document.getElementById("bag-drawer").classList.remove("flex");
+    }
+
+    function renderBag() {
+      const list = document.getElementById("bag-items-list");
+      const total = state.bag.reduce((s, i) => s + i.price, 0);
+      const gift = document.getElementById("gift-toggle").checked ? 75 : 0;
+      const grand = total + gift;
+      const dep = Math.round(grand / 2);
+      document.getElementById("calc-deposit").textContent = dep.toLocaleString() + " SAR";
+      document.getElementById("calc-rest").textContent = (grand - dep).toLocaleString() + " SAR";
+
+      if (!state.bag.length) {
+        list.innerHTML = `<div class="text-center text-white/50 py-10 text-xs">الحقيبة فارغة حالياً</div>`;
+        return;
+      }
+      list.innerHTML = state.bag.map((item, idx) => `
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-xs">${item.title}</div>
+            <div class="text-[11px] text-white/60">${item.size} • ${item.color}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-black text-cyan-300 tabular-nums">${item.price} SAR</span>
+            <button type="button" onclick="removeBag(${idx})" class="text-white/50 hover:text-rose-400 text-xs">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function removeBag(idx) {
+      state.bag.splice(idx, 1);
+      localStorage.setItem("rar_bag_v2", JSON.stringify(state.bag));
+      updateBagBadge();
+      renderBag();
+    }
+
+    function confirmWhatsAppOrder() {
+      const msg = encodeURIComponent(`مرحباً RAR، أرغب بتأكيد حجز (${state.bag.length}) قطعة بنظام الدفعة المقدمة 50%.`);
+      window.open(`https://wa.me/966500000000?text=${msg}`, "_blank", "noopener");
+      toast("تم فتح محادثة تأكيد الطلب ✓");
+    }
+
+    // Try-On
+    function setTryOnStep(n) {
+      [1,2,3,4].forEach(i => {
+        document.getElementById("tryon-panel-" + i).classList.toggle("hidden", i !== n);
+      });
+      document.querySelectorAll(".tstep-btn").forEach((b, idx) => {
+        b.className = idx + 1 === n ? "tstep-btn px-3 py-1.5 rounded-lg bg-cyan-400 text-[#06181D]" : "tstep-btn px-3 py-1.5 rounded-lg btn-glass";
+      });
+    }
+    function selectTryOnGarment(title, price) {
+      state.selectedProduct = { ...state.selectedProduct, title, price };
+      toast("تم اختيار: " + title);
+    }
+    function handleTryOnUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById("tryon-preview-img").src = reader.result; toast("تمت معايرة صورتك محلياً ✓"); setTryOnStep(3); };
+      reader.readAsDataURL(file);
+    }
+    function saveLookToWardrobe() {
+      state.wardrobe.unshift({ title: state.selectedProduct.title, match: "98%", img: document.getElementById("tryon-preview-img").src });
+      localStorage.setItem("rar_wardrobe_v2", JSON.stringify(state.wardrobe));
+      renderWardrobe();
+      toast("تم حفظ الإطلالة في خزانتك الرقمية ✓");
+    }
+    function renderWardrobe() {
+      const grid = document.getElementById("wardrobe-grid");
+      grid.innerHTML = state.wardrobe.map(w => `
+        <div class="glass-card overflow-hidden">
+          <img src="${w.img}" onerror="this.src='${FALLBACK_SVG}'" class="w-full aspect-[4/3] object-cover"/>
+          <div class="p-4 flex items-center justify-between">
+            <span class="font-bold text-sm truncate">${w.title}</span>
+            <span class="text-xs font-black text-cyan-300 tabular-nums">${w.match}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Pass Modal
+    function openPassModal() {
+      document.getElementById("pass-modal").classList.remove("hidden");
+      document.getElementById("pass-modal").classList.add("flex");
+    }
+    function closePassModal() {
+      document.getElementById("pass-modal").classList.add("hidden");
+      document.getElementById("pass-modal").classList.remove("flex");
+    }
+    function setPassTier(tier) {
+      state.passTier = tier;
+      const isVip = tier === "VIP";
+      document.getElementById("pass-tier-badge").textContent = isVip ? "VIP ACCESS" : "STANDARD PASS";
+      document.getElementById("pass-card-num").textContent = isVip ? "AT48291" : "ST10942";
+      document.getElementById("tier-vip").className = isVip ? "py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-teal-300 text-[#06181D]" : "py-2 rounded-lg text-white/75";
+      document.getElementById("tier-std").className = !isVip ? "py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-teal-300 text-[#06181D]" : "py-2 rounded-lg text-white/75";
+    }
+    function verifyPass() {
+      const val = (document.getElementById("verify-card-input").value || "").trim().toUpperCase();
+      toast(val ? `تم التحقق من البطاقة ${val} ✓ الوصول مفتوح` : "تم فحص رمز QR بنجاح ✓");
+    }
+    function resetPassDemo() {
+      setPassTier("VIP");
+      document.getElementById("pass-3d-card").classList.remove("is-flipped");
+      toast("تمت إعادة ضبط بطاقة العرض التجريبية");
+    }
+
+    // Command Palette
+    function openPalette() {
+      document.getElementById("palette-modal").classList.remove("hidden");
+      document.getElementById("palette-modal").classList.add("flex");
+    }
+    function closePalette() {
+      document.getElementById("palette-modal").classList.add("hidden");
+      document.getElementById("palette-modal").classList.remove("flex");
+    }
+    function filterPalette(q) {
+      document.querySelectorAll("#palette-list button").forEach(b => {
+        b.classList.toggle("hidden", q && !b.textContent.toLowerCase().includes(q.toLowerCase()));
+      });
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openPalette();
+      } else if (e.key === "Escape") {
+        closePalette(); closePassModal(); closeBag();
+      }
+    });
+
+    // Pause animations when tab hidden
+    document.addEventListener("visibilitychange", () => {
+      document.body.classList.toggle("tab-hidden", document.hidden);
+    });
+
+    // Init
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("splash-logo-svg").innerHTML = createBrandSvg(170);
+      document.getElementById("hero-brand-emblem").innerHTML = createBrandSvg(115);
+      document.getElementById("pass-qr-svg").innerHTML = createQrSvg();
+
+      applySafeImg(document.getElementById("hero-img-desktop"), MEDIA.authDesktop);
+      applySafeImg(document.getElementById("hero-img-mobile"), MEDIA.authMobile);
+      applySafeImg(document.getElementById("home-men-img"), MEDIA.authMobile);
+      applySafeImg(document.getElementById("home-women-img"), MEDIA.homeMobile);
+      applySafeImg(document.getElementById("auth-side-desktop"), MEDIA.homeDesktop);
+      applySafeImg(document.getElementById("pd-img"), MEDIA.authDesktop);
+      applySafeImg(document.getElementById("tryon-preview-img"), MEDIA.authDesktop);
+
+      renderProducts();
+      renderWardrobe();
+      updateBagBadge();
+
+      // Splash bar
+      setTimeout(() => { document.getElementById("splash-progress").style.width = "100%"; }, 80);
+      setTimeout(hideSplash, 1900);
+
+      // Drop & 10-min cart lock timers
+      let dropSec = 4 * 3600 + 19 * 60 + 42;
+      setInterval(() => {
+        if (dropSec > 0) dropSec--;
+        const h = String(Math.floor(dropSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((dropSec % 3600) / 60)).padStart(2, "0");
+        const s = String(dropSec % 60).padStart(2, "0");
+        document.getElementById("drop-timer").textContent = `${h}:${m}:${s}`;
+
+        if (state.lockSeconds > 0) state.lockSeconds--;
+        const lm = String(Math.floor(state.lockSeconds / 60)).padStart(2, "0");
+        const ls = String(state.lockSeconds % 60).padStart(2, "0");
+        const timeEl = document.getElementById("cart-lock-time");
+        const barEl = document.getElementById("cart-lock-bar");
+        timeEl.textContent = `${lm}:${ls}`;
+        barEl.style.width = `${(state.lockSeconds / 600) * 100}%`;
+        barEl.classList.toggle("pulse-low", state.lockSeconds < 120);
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
